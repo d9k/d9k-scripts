@@ -2,7 +2,7 @@
 //
 // @name         Telegram hotkeys d9k
 // @namespace    http://tampermonkey.net/
-// @version      2026-11-23
+// @version      2026-11-30
 // @description  try to take over the world!
 // @author       You
 // @match        *://web.telegram.org/*
@@ -458,18 +458,136 @@
           }
       }
 
+      /**
+       * The bundled hotkeys-js silently drops every shortcut when the event target
+       * is a form field or a contenteditable node:
+       * see  https://github.com/jaywcjlove/hotkeys-js#filter
+       *
+       * On web.telegram.org the message compose box is a contenteditable div that is
+       * focused almost all the time, so no hotkey ever reached its handler.
+       * Allow shortcuts everywhere except inside our own command palette
+       */
+      hotkeys.filter = (event) => {
+          var target = event.target || event.srcElement;
+          if (target.closest && target.closest('.command-palette')) {
+              return false;
+          }
+          return true;
+      };
+
+      /**
+       * [F]ocus in-chat search
+       *
+       * web.telegram.org handles Ctrl+F itself (global search) and ignores the Alt
+       * modifier, so plain bubbling listeners race and lose. Registering with
+       * capture:true and returning false makes hotkeys-js call stopPropagation()
+       * in the capture phase, before Telegram's own handler sees the event.
+       */
+      const HOTKEY_FOCUS_IN_CHAT_SEARCH = 'ctrl+alt+f';
+      hotkeys(HOTKEY_FOCUS_IN_CHAT_SEARCH, { capture: true }, (e) => {
+          focusInChatSearch();
+          return false;
+      });
+
+      /** [C]opy the message under mouse cursor */
+      const HOTKEY_COPY_UNDER_MOUSECURSOR = 'ctrl+alt+c';
+      hotkeys(HOTKEY_COPY_UNDER_MOUSECURSOR, (e) => {
+          e.preventDefault();
+          messageCopy();
+      });
+
+      /** Copy [L]ink of the message under mouse cursor */
+      const HOTKEY_COPY_LINK_UNDER_MOUSECURSOR = 'ctrl+alt+l';
+      hotkeys(HOTKEY_COPY_LINK_UNDER_MOUSECURSOR, (e) => {
+          e.preventDefault();
+          messageCopyLink();
+      });
+
+      /** [E]dit the message under mouse cursor */
+      const HOTKEY_EDIT_UNDER_MOUSECURSOR = 'ctrl+alt+e';
+      hotkeys(HOTKEY_EDIT_UNDER_MOUSECURSOR, (e) => {
+          e.preventDefault();
+          messageEdit();
+      });
+
+      /** [S]elect the message under mouse cursor */
+      const HOTKEY_SELECT_UNDER_MOUSECURSOR = 'ctrl+alt+s';
+      hotkeys(HOTKEY_SELECT_UNDER_MOUSECURSOR, (e) => {
+          e.preventDefault();
+          messageSelect();
+      });
+
+      /** [A]sk chat name and switch */
+      const HOTKEY_ASK_CHAT_NAME_AND_SWITCH = 'ctrl+alt+a';
+      hotkeys(HOTKEY_ASK_CHAT_NAME_AND_SWITCH, (e) => {
+          e.preventDefault();
+          askChatNameAndSwitch();
+      });
+
+      /** [R]epost (forward) the message under mouse cursor */
+      const HOTKEY_REPOST_UNDER_MOUSECURSOR = 'ctrl+alt+r';
+      hotkeys(HOTKEY_REPOST_UNDER_MOUSECURSOR, (e) => {
+          e.preventDefault();
+          messageRepostDialogOpen();
+      });
+
+      /**
+       * [D]elete: safer delete (copy first, then delete) the message under mouse cursor
+       *
+       * NOTE: hotkeys-js accepts multiple shortcuts as ONE comma-separated string.
+       * Passing an array silently registers nothing: getKeys() replaces any
+       * non-string key with '' (see the bundled library), so the handler never runs
+       */
+      const HOTKEY_SAFER_DELETE_UNDER_MOUSECURSOR = 'alt+delete, ctrl+delete';
+      hotkeys(HOTKEY_SAFER_DELETE_UNDER_MOUSECURSOR, (e) => {
+          e.preventDefault();
+          messageSaferDelete();
+      });
+
+      /** Search results: previous */
+      const HOTKEY_SEARCH_RESULT_PREVIOUS = 'alt+pageup';
+      hotkeys(HOTKEY_SEARCH_RESULT_PREVIOUS, (e) => {
+          e.preventDefault();
+          clickSearchResultButton('Previous search result');
+      });
+
+      /** Search results: next */
+      const HOTKEY_SEARCH_RESULT_NEXT = 'alt+pagedown';
+      hotkeys(HOTKEY_SEARCH_RESULT_NEXT, (e) => {
+          e.preventDefault();
+          clickSearchResultButton('Next search result');
+      });
+
+      /** Search results: close */
+      const HOTKEY_SEARCH_RESULT_CLOSE = 'alt+home';
+      hotkeys(HOTKEY_SEARCH_RESULT_CLOSE, (e) => {
+          e.preventDefault();
+          clickSearchResultButton('Clear');
+      });
+
+      /** Go to the latest message: jump to [End] of the chat */
+      const HOTKEY_GO_TO_LATEST_MESSAGE = 'alt+end';
+      hotkeys(HOTKEY_GO_TO_LATEST_MESSAGE, (e) => {
+          e.preventDefault();
+          goToLatestMessage();
+      });
+
       const commands = [
-          { name: 'Message: copy under mouse cursor', action: messageCopy },
-          { name: 'Message: copy link under mouse cursor', action: messageCopyLink },
-          { name: 'Message: edit under mouse cursor', action: messageEdit },
-          { name: 'Message: select under mouse cursor', action: messageSelect },
-          { name: 'Message: repost under mouse cursor', action: messageRepostDialogOpen },
+          { name: `Message: copy under mouse cursor [${HOTKEY_COPY_UNDER_MOUSECURSOR}]`, action: messageCopy },
+          { name: `Message: copy link under mouse cursor [${HOTKEY_COPY_LINK_UNDER_MOUSECURSOR}]`, action: messageCopyLink },
+          { name: `Message: edit under mouse cursor [${HOTKEY_EDIT_UNDER_MOUSECURSOR}]`, action: messageEdit },
+          { name: `Message: select under mouse cursor [${HOTKEY_SELECT_UNDER_MOUSECURSOR}]`, action: messageSelect },
+          { name: `Message: repost under mouse cursor [${HOTKEY_REPOST_UNDER_MOUSECURSOR}]`, action: messageRepostDialogOpen },
           { name: 'Message: ask chat name to repost', action: messageAskChatNameToRepost },
-          { name: 'Ask chat name and switch', action: askChatNameAndSwitch },
+          { name: `Ask chat name and switch [${HOTKEY_ASK_CHAT_NAME_AND_SWITCH}]`, action: askChatNameAndSwitch },
           // { name: 'Message: move to /save/ under mouse cursor', action: () => messageMoveToChatAtMouseCursor('/save/') },
           { name: 'Message: /!\\ DELETE under mouse cursor', action: messageDelete },
-          { name: 'Message: safer delete under mouse cursor', action: messageSaferDelete },
-          { name: 'Focus in-chat search', action: focusInChatSearch },
+          { name: `Message: safer delete under mouse cursor [${HOTKEY_SAFER_DELETE_UNDER_MOUSECURSOR}]`, action: messageSaferDelete },
+          { name: `Focus in-chat search [${HOTKEY_FOCUS_IN_CHAT_SEARCH}]`, action: focusInChatSearch },
+          { name: `Search results: previous [${HOTKEY_SEARCH_RESULT_PREVIOUS}]`, action: () => clickSearchResultButton('Previous search result') },
+          { name: `Search results: next [${HOTKEY_SEARCH_RESULT_NEXT}]`, action: () => clickSearchResultButton('Next search result') },
+          { name: `Search results: close [${HOTKEY_SEARCH_RESULT_CLOSE}]`, action: () => clickSearchResultButton('Clear') },
+          { name: `Go to latest message [${HOTKEY_GO_TO_LATEST_MESSAGE}]`, action: goToLatestMessage },
           // { name: 'Print', action: () => window.print() },
           // { name: 'Alert', action: () => alert('Executed Command 2') }
           // Add more commands here
@@ -504,108 +622,6 @@
       ]);
 
       console.log(logPrefix, 'After commands menu init. Ctrl+Alt+P to run commands');
-
-      /**
-       * The bundled hotkeys-js silently drops every shortcut when the event target
-       * is a form field or a contenteditable node:
-       * see  https://github.com/jaywcjlove/hotkeys-js#filter
-       *
-       * On web.telegram.org the message compose box is a contenteditable div that is
-       * focused almost all the time, so no hotkey ever reached its handler.
-       * Allow shortcuts everywhere except inside our own command palette
-       */
-      hotkeys.filter = (event) => {
-          var target = event.target || event.srcElement;
-          if (target.closest && target.closest('.command-palette')) {
-              return false;
-          }
-          return true;
-      };
-
-      /**
-       * [F]ocus in-chat search
-       *
-       * web.telegram.org handles Ctrl+F itself (global search) and ignores the Alt
-       * modifier, so plain bubbling listeners race and lose. Registering with
-       * capture:true and returning false makes hotkeys-js call stopPropagation()
-       * in the capture phase, before Telegram's own handler sees the event.
-       */
-      hotkeys('ctrl+alt+f', { capture: true }, (e) => {
-          focusInChatSearch();
-          return false;
-      });
-
-      /** [C]opy the message under mouse cursor */
-      hotkeys('ctrl+alt+c', (e) => {
-          e.preventDefault();
-          messageCopy();
-      });
-
-      /** Copy [L]ink of the message under mouse cursor */
-      hotkeys('ctrl+alt+l', (e) => {
-          e.preventDefault();
-          messageCopyLink();
-      });
-
-      /** [E]dit the message under mouse cursor */
-      hotkeys('ctrl+alt+e', (e) => {
-          e.preventDefault();
-          messageEdit();
-      });
-
-      /** [S]elect the message under mouse cursor */
-      hotkeys('ctrl+alt+s', (e) => {
-          e.preventDefault();
-          messageSelect();
-      });
-
-      /** [A]sk chat name and switch */
-      hotkeys('ctrl+alt+a', (e) => {
-          e.preventDefault();
-          askChatNameAndSwitch();
-      });
-
-      /** [R]epost (forward) the message under mouse cursor */
-      hotkeys('ctrl+alt+r', (e) => {
-          e.preventDefault();
-          messageRepostDialogOpen();
-      });
-
-      /**
-       * [D]elete: safer delete (copy first, then delete) the message under mouse cursor
-       *
-       * NOTE: hotkeys-js accepts multiple shortcuts as ONE comma-separated string.
-       * Passing an array silently registers nothing: getKeys() replaces any
-       * non-string key with '' (see the bundled library), so the handler never runs
-       */
-      hotkeys('alt+delete, ctrl+delete', (e) => {
-          e.preventDefault();
-          messageSaferDelete();
-      });
-
-      /** Search results: previous */
-      hotkeys('alt+pageup', (e) => {
-          e.preventDefault();
-          clickSearchResultButton('Previous search result');
-      });
-
-      /** Search results: next */
-      hotkeys('alt+pagedown', (e) => {
-          e.preventDefault();
-          clickSearchResultButton('Next search result');
-      });
-
-      /** Search results: close */
-      hotkeys('alt+home', (e) => {
-          e.preventDefault();
-          clickSearchResultButton('Clear');
-      });
-
-      /** Go to the latest message: jump to [End] of the chat */
-      hotkeys('alt+end', (e) => {
-          e.preventDefault();
-          goToLatestMessage();
-      });
 
       console.log(logPrefix, 'after hotkeys. Warning: You MUST click at least once for hotkeys to work');
   }, 0);
