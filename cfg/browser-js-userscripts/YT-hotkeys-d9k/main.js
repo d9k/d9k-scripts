@@ -116,7 +116,7 @@
 
           var addToPlaylist = () => {
               try {
-                  var menu = document.querySelector('div#menu');
+                  var menu = document.querySelector('div#actions');
                   if (!menu) {
                       throw new Error('No menu container!');
                   }
