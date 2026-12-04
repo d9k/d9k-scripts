@@ -5,283 +5,273 @@ SCRIPTS_WIN="${SCRIPTS}/win"
 
 IS_FOCUSED="$SCRIPTS_WIN/is-window-by-class-focused.sh"
 
-COMMAND_RUN_SELECTION_IN_TERMINAL="${SCRIPTS}/win/run-selection-in-terminal.sh"
-COMMAND_RUN_SELECTION_IN_TERMINAL_TITLE="Run selection in terminal (Win-E)"
+# Each command is a 2-member tuple: the menu TITLE, then the script path.
+#
+#   COMMAND_SOMETHING=(
+#     "Title shown in the menu"
+#     "${SCRIPTS}/win/something.sh"
+#   )
+#
+# Bash has no arrays of arrays, so add_commands() takes a flat varargs list of
+# such tuples and consumes them two members at a time, appending the title to
+# COMMANDS_TITLES and the path to COMMANDS at the same index.
+#
+# The registration order IS the menu order, so context groups are simply
+# registered in the desired sequence. To add a command: declare the tuple and
+# list it in an add_commands call.
 
-COMMAND_SAY_SELECTION_WITH_RHVOICE="${SCRIPTS}/win/say-selection-rhvoice.sh"
-COMMAND_SAY_SELECTION_WITH_RHVOICE_TITLE="Say selection with rhvoice (Win-Y / Win-W)"
+COMMANDS_TITLES=()
+COMMANDS=()
 
-COMMAND_SELECTION_CURL_ARGS_TRANSFORM="${SCRIPTS}/win/selection-curl-args-transform.sh"
-COMMAND_SELECTION_CURL_ARGS_TRANSFORM_TITLE="Selection CURL args transform (Win-T)"
+# add_commands "title" "path" ["title" "path" ...]
+add_commands() {
+  while (( $# >= 2 )); do
+    COMMANDS_TITLES+=("$1")
+    COMMANDS+=("$2")
+    shift 2
+  done
+}
 
-COMMAND_SELECTION_JSON_PRETTY_PRINT="${SCRIPTS}/win/selection-json-pretty-print.sh"
-COMMAND_SELECTION_JSON_PRETTY_PRINT_TITLE="Selection JSON pretty print"
+# --- TelegramDesktop --------------------------------------------------------
 
-COMMAND_CHROME_DEVTOOLS_COPY_URL="${SCRIPTS}/win/chrome-devtools-copy-curl-mod.sh"
-COMMAND_CHROME_DEVTOOLS_COPY_URL_TITLE="Chrome DevTools: copy CURL (Win-M)"
+COMMAND_TELEGRAM_EDIT_AT_MOUSE_CURSOR=(
+  "Telegram: edit at mouse cursor"
+  "${SCRIPTS}/win/telegram-edit-at-mouse-cursor.sh"
+)
 
-COMMAND_CHROME_DEVTOOLS_COPY_TOKEN="${SCRIPTS}/win/chrome-devtools-copy-token.sh"
-COMMAND_CHROME_DEVTOOLS_COPY_TOKEN_TITLE="Chrome DevTools: copy token (Win-N)"
+COMMAND_TELEGRAM_REPOST_AT_MOUSE_CURSOR=(
+  "Telegram: repost at mouse cursor"
+  "${SCRIPTS}/win/telegram-repost-at-mouse-cursor.sh"
+)
 
-COMMAND_COPY_IN_BACKTICKS="${SCRIPTS}/win/command-copy-in-backticks.sh"
-COMMAND_COPY_IN_BACKTICKS_TITLE="Copy in backticks (\`\`)"
+COMMAND_TELEGRAM_COPY_AT_MOUSE_CURSOR=(
+  "Telegram: copy at mouse cursor"
+  "${SCRIPTS}/win/telegram-copy-at-mouse-cursor.sh"
+)
 
-COMMAND_WMCTRL_LIST_FIRST_IDS_ADD="${SCRIPTS}/win/wmctrl-list-first-ids-add.sh"
-COMMAND_WMCTRL_LIST_FIRST_IDS_ADD_TITLE="wmctrl list: first ids add"
+COMMAND_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR=(
+  "Telegram: MOVE to top at mouse cursor as text"
+  "${SCRIPTS}/win/telegram-move-to-top-at-mouse-cursor.sh"
+)
 
-COMMAND_TELEGRAM_REPOST_AT_MOUSE_CURSOR="${SCRIPTS}/win/telegram-repost-at-mouse-cursor.sh"
-COMMAND_TELEGRAM_REPOST_AT_MOUSE_CURSOR_TITLE="Telegram: repost at mouse cursor"
+COMMAND_TELEGRAM_MOVE_TO_SAVED_AT_MOUSE_CURSOR=(
+  "Telegram: MOVE to /save/ at mouse cursor"
+  "${SCRIPTS}/win/telegram-move-to-saved-at-mouse-cursor.sh"
+)
 
-COMMAND_TELEGRAM_DELETE_AT_MOUSE_CURSOR="${SCRIPTS}/win/telegram-safer-delete-at-mouse-cursor.sh"
-COMMAND_TELEGRAM_DELETE_AT_MOUSE_CURSOR_TITLE="Telegram: /!\ DELETE at mouse cursor"
+COMMAND_TELEGRAM_DELETE_AT_MOUSE_CURSOR=(
+  "Telegram: /!\ DELETE at mouse cursor"
+  "${SCRIPTS}/win/telegram-safer-delete-at-mouse-cursor.sh"
+)
 
-COMMAND_TELEGRAM_EDIT_AT_MOUSE_CURSOR="${SCRIPTS}/win/telegram-edit-at-mouse-cursor.sh"
-COMMAND_TELEGRAM_EDIT_AT_MOUSE_CURSOR_TITLE="Telegram: edit at mouse cursor"
+# --- Firefox Telegram webapp ------------------------------------------------
 
-COMMAND_TELEGRAM_COPY_AT_MOUSE_CURSOR="${SCRIPTS}/win/telegram-copy-at-mouse-cursor.sh"
-COMMAND_TELEGRAM_COPY_AT_MOUSE_CURSOR_TITLE="Telegram: copy at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY=(
+  "Firefox Telegram: message copy at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-message-copy.sh"
+)
 
-COMMAND_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR="${SCRIPTS}/win/telegram-move-to-top-at-mouse-cursor.sh"
-COMMAND_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR_TITLE="Telegram: MOVE to top at mouse cursor as text"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_OPEN_LINK=(
+  "Firefox Telegram: open link at mouse cursor in chrome"
+  "${SCRIPTS}/win/firefox-telegram-message-open-link.sh"
+)
 
-COMMAND_TELEGRAM_MOVE_TO_SAVED_AT_MOUSE_CURSOR="${SCRIPTS}/win/telegram-move-to-saved-at-mouse-cursor.sh"
-COMMAND_TELEGRAM_MOVE_TO_SAVED_AT_MOUSE_CURSOR_TITLE="Telegram: MOVE to /save/ at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_LINK=(
+  "Firefox Telegram: copy link at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-message-copy-link.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_OPEN_CMD_PALETTE="${SCRIPTS}/win/firefox-telegram-open-cmd-palette.sh"
-COMMAND_FIREFOX_TELEGRAM_OPEN_CMD_PALETTE_TITLE="Firefox Telegram: open cmd palette (Ctrl-Alt-P)"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_EDIT=(
+  "Firefox Telegram: message edit at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-message-edit.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY="${SCRIPTS}/win/firefox-telegram-message-copy.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_TITLE="Firefox Telegram: message copy at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_SELECT=(
+  "Firefox Telegram: message select at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-message-select.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_LINK="${SCRIPTS}/win/firefox-telegram-message-copy-link.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_LINK_TITLE="Firefox Telegram: copy link at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_REPOST=(
+  "Firefox Telegram: message repost at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-message-repost.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_OPEN_LINK="${SCRIPTS}/win/firefox-telegram-message-open-link.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_OPEN_LINK_TITLE="Firefox Telegram: open link at mouse cursor in chrome"
+COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_2DO=(
+  "Firefox Telegram: switch to /2do/"
+  "${SCRIPTS}/win/firefox-telegram-switch-to-2do.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_EDIT="${SCRIPTS}/win/firefox-telegram-message-edit.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_EDIT_TITLE="Firefox Telegram: message edit at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_SAVE=(
+  "Firefox Telegram: switch to /save/"
+  "${SCRIPTS}/win/firefox-telegram-switch-to-save.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_SELECT="${SCRIPTS}/win/firefox-telegram-message-select.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_SELECT_TITLE="Firefox Telegram: message select at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_MU=(
+  "Firefox Telegram: switch to /mu/"
+  "${SCRIPTS}/win/firefox-telegram-switch-to-mu.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_REPOST="${SCRIPTS}/win/firefox-telegram-message-repost.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_REPOST_TITLE="Firefox Telegram: message repost at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR=(
+  "Firefox Telegram: MOVE to top at mouse cursor as text"
+  "${SCRIPTS}/win/firefox-telegram-move-to-top-at-mouse-cursor.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_DELETE="${SCRIPTS}/win/firefox-telegram-message-delete.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_DELETE_TITLE="Firefox Telegram: /!\ DELETE message at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SAVE_AT_MOUSE_CURSOR=(
+  "Firefox Telegram: MOVE to /save/ at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-move-to-save-at-mouse-cursor.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_SAFER_DELETE="${SCRIPTS}/win/firefox-telegram-message-safer-delete.sh"
-COMMAND_FIREFOX_TELEGRAM_MESSAGE_SAFER_DELETE_TITLE="Firefox Telegram: message safer delete at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MOVE_TO_LATER_AT_MOUSE_CURSOR=(
+  "Firefox Telegram: MOVE to /later/ at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-move-to-later-at-mouse-cursor.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR="${SCRIPTS}/win/firefox-telegram-move-to-top-at-mouse-cursor.sh"
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR_TITLE="Firefox Telegram: MOVE to top at mouse cursor as text"
+COMMAND_FIREFOX_TELEGRAM_MOVE_TO_NEWS_AT_MOUSE_CURSOR=(
+  "Firefox Telegram: MOVE to /news/ at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-move-to-news-at-mouse-cursor.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SAVE_AT_MOUSE_CURSOR="${SCRIPTS}/win/firefox-telegram-move-to-save-at-mouse-cursor.sh"
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SAVE_AT_MOUSE_CURSOR_TITLE="Firefox Telegram: MOVE to /save/ at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MOVE_TO_ARCHIVE_DRAFTS_AT_MOUSE_CURSOR=(
+  "Firefox Telegram: MOVE to /archive/drafts at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-move-to-archive-drafts-at-mouse-cursor.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_LATER_AT_MOUSE_CURSOR="${SCRIPTS}/win/firefox-telegram-move-to-later-at-mouse-cursor.sh"
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_LATER_AT_MOUSE_CURSOR_TITLE="Firefox Telegram: MOVE to /later/ at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SHORTS_AT_MOUSE_CURSOR=(
+  "Firefox Telegram: MOVE to /shorts/ at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-move-to-shorts-at-mouse-cursor.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_NEWS_AT_MOUSE_CURSOR="${SCRIPTS}/win/firefox-telegram-move-to-news-at-mouse-cursor.sh"
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_NEWS_AT_MOUSE_CURSOR_TITLE="Firefox Telegram: MOVE to /news/ at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_REPOST_TO_2DO_AT_MOUSE_CURSOR=(
+  "Firefox Telegram: repost to /2do/ at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-repost-to-2do-at-mouse-cursor.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_ARCHIVE_DRAFTS_AT_MOUSE_CURSOR="${SCRIPTS}/win/firefox-telegram-move-to-archive-drafts-at-mouse-cursor.sh"
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_ARCHIVE_DRAFTS_AT_MOUSE_CURSOR_TITLE="Firefox Telegram: MOVE to /archive/drafts at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_PASTE_TO_2ADD=(
+  "Firefox Telegram: paste to /2add/"
+  "${SCRIPTS}/win/firefox-telegram-paste-to-2add.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SHORTS_AT_MOUSE_CURSOR="${SCRIPTS}/win/firefox-telegram-move-to-shorts-at-mouse-cursor.sh"
-COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SHORTS_AT_MOUSE_CURSOR_TITLE="Firefox Telegram: MOVE to /shorts/ at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_PASTE_TO_MU=(
+  "Firefox Telegram: paste to /mu/"
+  "${SCRIPTS}/win/firefox-telegram-paste-to-mu.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_REPOST_TO_2DO_AT_MOUSE_CURSOR="${SCRIPTS}/win/firefox-telegram-repost-to-2do-at-mouse-cursor.sh"
-COMMAND_FIREFOX_TELEGRAM_REPOST_TO_2DO_AT_MOUSE_CURSOR_TITLE="Firefox Telegram: repost to /2do/ at mouse cursor"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_SAFER_DELETE=(
+  "Firefox Telegram: message safer delete at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-message-safer-delete.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_PASTE_TO_2ADD="${SCRIPTS}/win/firefox-telegram-paste-to-2add.sh"
-COMMAND_FIREFOX_TELEGRAM_PASTE_TO_2ADD_TITLE="Firefox Telegram: paste to /2add/"
+COMMAND_FIREFOX_TELEGRAM_MESSAGE_DELETE=(
+  "Firefox Telegram: /!\ DELETE message at mouse cursor"
+  "${SCRIPTS}/win/firefox-telegram-message-delete.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_PASTE_TO_MU="${SCRIPTS}/win/firefox-telegram-paste-to-mu.sh"
-COMMAND_FIREFOX_TELEGRAM_PASTE_TO_MU_TITLE="Firefox Telegram: paste to /mu/"
+COMMAND_FIREFOX_TELEGRAM_OPEN_CMD_PALETTE=(
+  "Firefox Telegram: open cmd palette (Ctrl-Alt-P)"
+  "${SCRIPTS}/win/firefox-telegram-open-cmd-palette.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_2DO="${SCRIPTS}/win/firefox-telegram-switch-to-2do.sh"
-COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_2DO_TITLE="Firefox Telegram: switch to /2do/"
+# --- always available -------------------------------------------------------
 
-COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_SAVE="${SCRIPTS}/win/firefox-telegram-switch-to-save.sh"
-COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_SAVE_TITLE="Firefox Telegram: switch to /save/"
+COMMAND_SAY_SELECTION_WITH_RHVOICE=(
+  "Say selection with rhvoice (Win-Y / Win-W)"
+  "${SCRIPTS}/win/say-selection-rhvoice.sh"
+)
 
-COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_MU="${SCRIPTS}/win/firefox-telegram-switch-to-mu.sh"
-COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_MU_TITLE="Firefox Telegram: switch to /mu/"
+COMMAND_COPY_IN_BACKTICKS=(
+  "Copy in backticks (\`\`)"
+  "${SCRIPTS}/win/command-copy-in-backticks.sh"
+)
 
-# sleep 1
-# $COMMAND_RUN_SELECTION_IN_TERMINAL
-# exit
+COMMAND_RUN_SELECTION_IN_TERMINAL=(
+  "Run selection in terminal (Win-E)"
+  "${SCRIPTS}/win/run-selection-in-terminal.sh"
+)
 
-MENU_ITEMS=""
+COMMAND_SELECTION_CURL_ARGS_TRANSFORM=(
+  "Selection CURL args transform (Win-T)"
+  "${SCRIPTS}/win/selection-curl-args-transform.sh"
+)
+
+COMMAND_SELECTION_JSON_PRETTY_PRINT=(
+  "Selection JSON pretty print"
+  "${SCRIPTS}/win/selection-json-pretty-print.sh"
+)
+
+COMMAND_CHROME_DEVTOOLS_COPY_TOKEN=(
+  "Chrome DevTools: copy token (Win-N)"
+  "${SCRIPTS}/win/chrome-devtools-copy-token.sh"
+)
+
+COMMAND_CHROME_DEVTOOLS_COPY_URL=(
+  "Chrome DevTools: copy CURL (Win-M)"
+  "${SCRIPTS}/win/chrome-devtools-copy-curl-mod.sh"
+)
+
+COMMAND_WMCTRL_LIST_FIRST_IDS_ADD=(
+  "wmctrl list: first ids add"
+  "${SCRIPTS}/win/wmctrl-list-first-ids-add.sh"
+)
+
+# --- registration -----------------------------------------------------------
 
 if [ -n "$($IS_FOCUSED TelegramDesktop)" ]; then
-MENU_ITEMS+="\n$(cat << END_OF_MENU
-${COMMAND_TELEGRAM_EDIT_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_TELEGRAM_REPOST_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_TELEGRAM_COPY_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_TELEGRAM_MOVE_TO_SAVED_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_TELEGRAM_DELETE_AT_MOUSE_CURSOR_TITLE}
-END_OF_MENU
-)"
-# echo "M: $MENU_ITEMS"
+  add_commands \
+    "${COMMAND_TELEGRAM_EDIT_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_TELEGRAM_REPOST_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_TELEGRAM_COPY_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_TELEGRAM_MOVE_TO_SAVED_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_TELEGRAM_DELETE_AT_MOUSE_CURSOR[@]}"
 fi
 
 if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
-MENU_ITEMS+="\n$(cat << END_OF_MENU
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_OPEN_LINK_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_LINK_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_EDIT_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_SELECT_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_REPOST_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_2DO_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_SAVE_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_MU_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SAVE_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_LATER_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_NEWS_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_ARCHIVE_DRAFTS_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SHORTS_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_REPOST_TO_2DO_AT_MOUSE_CURSOR_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_PASTE_TO_2ADD_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_PASTE_TO_MU_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_SAFER_DELETE_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_MESSAGE_DELETE_TITLE}
-${COMMAND_FIREFOX_TELEGRAM_OPEN_CMD_PALETTE_TITLE}
-END_OF_MENU
-)"
-# echo "M1: $MENU_ITEMS"
+  add_commands \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_OPEN_LINK[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_LINK[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_EDIT[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_SELECT[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_REPOST[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_2DO[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_SAVE[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_MU[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SAVE_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_LATER_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_NEWS_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_ARCHIVE_DRAFTS_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SHORTS_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_REPOST_TO_2DO_AT_MOUSE_CURSOR[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_PASTE_TO_2ADD[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_PASTE_TO_MU[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_SAFER_DELETE[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_MESSAGE_DELETE[@]}" \
+    "${COMMAND_FIREFOX_TELEGRAM_OPEN_CMD_PALETTE[@]}"
 fi
 
-MENU_ITEMS+="\n$(cat << END_OF_MENU
-${COMMAND_SAY_SELECTION_WITH_RHVOICE_TITLE}
-${COMMAND_COPY_IN_BACKTICKS_TITLE}
-${COMMAND_RUN_SELECTION_IN_TERMINAL_TITLE}
-${COMMAND_SELECTION_CURL_ARGS_TRANSFORM_TITLE}
-${COMMAND_SELECTION_JSON_PRETTY_PRINT_TITLE}
-${COMMAND_CHROME_DEVTOOLS_COPY_TOKEN_TITLE}
-${COMMAND_CHROME_DEVTOOLS_COPY_URL_TITLE}
-${COMMAND_WMCTRL_LIST_FIRST_IDS_ADD_TITLE}
-END_OF_MENU
-)"
-# echo "M2: $MENU_ITEMS"
-
-# remove empty lines
-MENU_ITEMS=$(echo -e "$MENU_ITEMS" | awk 'NF')
+add_commands \
+  "${COMMAND_SAY_SELECTION_WITH_RHVOICE[@]}" \
+  "${COMMAND_COPY_IN_BACKTICKS[@]}" \
+  "${COMMAND_RUN_SELECTION_IN_TERMINAL[@]}" \
+  "${COMMAND_SELECTION_CURL_ARGS_TRANSFORM[@]}" \
+  "${COMMAND_SELECTION_JSON_PRETTY_PRINT[@]}" \
+  "${COMMAND_CHROME_DEVTOOLS_COPY_TOKEN[@]}" \
+  "${COMMAND_CHROME_DEVTOOLS_COPY_URL[@]}" \
+  "${COMMAND_WMCTRL_LIST_FIRST_IDS_ADD[@]}"
 
 # ACTUAL MENU DISPLAY
 RESULT=$(\
-  echo -e "$MENU_ITEMS" | \
+  printf '%s\n' "${COMMANDS_TITLES[@]}" | \
   rofi -dmenu -i \
 )
 
 sleep 0.1
 
-case "$RESULT" in
-  "${COMMAND_RUN_SELECTION_IN_TERMINAL_TITLE}" )
-    ${COMMAND_RUN_SELECTION_IN_TERMINAL}
-  ;;
-  "${COMMAND_COPY_IN_BACKTICKS_TITLE}" )
-    ${COMMAND_COPY_IN_BACKTICKS}
-  ;;
-  "${COMMAND_SAY_SELECTION_WITH_RHVOICE_TITLE}" )
-    ${COMMAND_SAY_SELECTION_WITH_RHVOICE}
-  ;;
-  "${COMMAND_SELECTION_CURL_ARGS_TRANSFORM_TITLE}" )
-    ${COMMAND_SELECTION_CURL_ARGS_TRANSFORM}
-  ;;
-  "${COMMAND_SELECTION_JSON_PRETTY_PRINT_TITLE}" )
-    ${COMMAND_SELECTION_JSON_PRETTY_PRINT}
-  ;;
-  "${COMMAND_CHROME_DEVTOOLS_COPY_TOKEN_TITLE}" )
-    ${COMMAND_CHROME_DEVTOOLS_COPY_TOKEN}
-  ;;
-  "${COMMAND_WMCTRL_LIST_FIRST_IDS_ADD_TITLE}" )
-    ${COMMAND_WMCTRL_LIST_FIRST_IDS_ADD}
-  ;;
-  "$COMMAND_TELEGRAM_REPOST_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_TELEGRAM_REPOST_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_TELEGRAM_DELETE_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_TELEGRAM_DELETE_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_TELEGRAM_EDIT_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_TELEGRAM_EDIT_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_TELEGRAM_COPY_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_TELEGRAM_COPY_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_TELEGRAM_MOVE_TO_SAVED_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_TELEGRAM_MOVE_TO_SAVED_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_OPEN_CMD_PALETTE_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_OPEN_CMD_PALETTE}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_EDIT_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_EDIT}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_SELECT_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_SELECT}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_REPOST_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_REPOST}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_LINK_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_COPY_LINK}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_OPEN_LINK_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_OPEN_LINK}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_DELETE_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_DELETE}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_TOP_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SAVE_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SAVE_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MOVE_TO_LATER_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_LATER_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MOVE_TO_NEWS_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_NEWS_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MOVE_TO_ARCHIVE_DRAFTS_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_ARCHIVE_DRAFTS_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SHORTS_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MOVE_TO_SHORTS_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_REPOST_TO_2DO_AT_MOUSE_CURSOR_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_REPOST_TO_2DO_AT_MOUSE_CURSOR}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_PASTE_TO_2ADD_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_PASTE_TO_2ADD}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_PASTE_TO_MU_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_PASTE_TO_MU}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_2DO_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_2DO}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_SAVE_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_SAVE}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_MU_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_SWITCH_TO_MU}
-  ;;
-  "$COMMAND_FIREFOX_TELEGRAM_MESSAGE_SAFER_DELETE_TITLE" )
-    ${COMMAND_FIREFOX_TELEGRAM_MESSAGE_SAFER_DELETE}
-  ;;
-esac
+# Dispatch: look the chosen title up in COMMANDS_TITLES, run COMMANDS at that index
+for i in "${!COMMANDS_TITLES[@]}"; do
+  if [ "${COMMANDS_TITLES[$i]}" = "$RESULT" ]; then
+    "${COMMANDS[$i]}"
+    break
+  fi
+done
