@@ -40,6 +40,21 @@
           return new Promise(resolve => setTimeout(resolve, ms));
       }
 
+      /**
+       * Poll callback() until it returns a truthy value or the timeout elapses.
+       * Returns that truthy result, or null on timeout.
+       */
+      async function waitFor({callback, timeout = 5000, pulse = 100}) {
+          for (var i = 0; i < timeout / pulse; i++) {
+              var result = await callback();
+              if (result) {
+                  return result;
+              }
+              await sleepMs(pulse);
+          }
+          return null;
+      }
+
       function elementMouseRightClick(element) {
           var rect = element.getBoundingClientRect();
           var rightClickEvents = ['pointerdown', 'mousedown', 'contextmenu', 'mouseup'];
@@ -60,22 +75,21 @@
               var eventClass = eventName.startsWith('pointer') ? PointerEvent : MouseEvent;
               element.dispatchEvent(new eventClass(eventName, {
                   bubbles: true, cancelable: true, view: window, button: 0, buttons: 1,
-                  clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2
+                  clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 4
               }));
           }
       }
 
       async function waitForMessageContextMenu() {
           // Unpredictable appearance: poll for a few seconds
-          for (var i = 0; i < 20; i++) {
-              var contextMenu = document.getElementById('bubble-contextmenu');
-              if (contextMenu) {
-                  return contextMenu;
-              }
-              await sleepMs(100);
+          var contextMenu = await waitFor({
+              timeout: 2000,
+              callback: () => document.getElementById('bubble-contextmenu'),
+          });
+          if (!contextMenu) {
+              throw new Error('No message context menu!');
           }
-
-          throw new Error('No message context menu!');
+          return contextMenu;
       }
 
       function contextMenuFindItem(contextMenu, label) {
@@ -91,13 +105,10 @@
 
       async function clickDeleteConfirmationButton() {
           // Delete confirmation dialog appears after a while; poll for its button
-          var confirmButton = null;
-          for (var i = 0; i < 50; i++) {
-              confirmButton = [...document.querySelectorAll('button')]
-                  .find(b => b.offsetParent && b.textContent.trim() === 'Delete');
-              if (confirmButton) { break; }
-              await sleepMs(100);
-          }
+          var confirmButton = await waitFor({
+              callback: () => [...document.querySelectorAll('button')]
+                  .find(b => b.offsetParent && b.textContent.trim() === 'Delete'),
+          });
           if (!confirmButton) { throw new Error('No delete confirmation button!'); }
           confirmButton.click();
       }
@@ -249,49 +260,47 @@
 
       async function waitForRepostDialogSearchInput() {
           // Unpredictable appearance: poll for a few seconds
-          for (var i = 0; i < 20; i++) {
-              var searchInput = document.querySelector('input.selector-search-input');
-              if (searchInput) {
-                  return searchInput;
-              }
-              await sleepMs(100);
+          var searchInput = await waitFor({
+              timeout: 2000,
+              callback: () => document.querySelector('input.selector-search-input'),
+          });
+          if (!searchInput) {
+              throw new Error('No repost dialog search input!');
           }
-
-          throw new Error('No repost dialog search input!');
+          return searchInput;
       }
 
       async function waitForRepostDialogRow(chatName) {
           // Unpredictable appearance: poll for a few seconds
-          for (var i = 0; i < 70; i++) {
-              var listContainer = document.querySelector('.popup-body .selector-height-container');
-              if (listContainer) {
-                  // Exact chat title text match, e.g. "/save/"
-                  var row = [...listContainer.querySelectorAll('a.row')]
-                      .find(el => {
-                          var peerTitle = el.querySelector('.peer-title');
-                          return peerTitle && peerTitle.textContent.trim() === chatName;
-                      });
-                  if (row) {
-                      return row;
+          var row = await waitFor({
+              timeout: 7000,
+              callback: () => {
+                  var listContainer = document.querySelector('.popup-body .selector-height-container');
+                  if (!listContainer) {
+                      return null;
                   }
-              }
-              await sleepMs(100);
+                  // Exact chat title text match, e.g. "/save/"
+                  return [...listContainer.querySelectorAll('a.row')].find(el => {
+                      var peerTitle = el.querySelector('.peer-title');
+                      return peerTitle && peerTitle.textContent.trim() === chatName;
+                  });
+              },
+          });
+          if (!row) {
+              throw new Error(`No "${chatName}" row in the repost dialog!`);
           }
-
-          throw new Error(`No "${chatName}" row in the repost dialog!`);
+          return row;
       }
 
       async function waitForMessageSendButton() {
           // Unpredictable appearance: poll for a few seconds
-          for (var i = 0; i < 50; i++) {
-              var sendButton = document.querySelector('.new-message-wrapper button[aria-label="Send"]');
-              if (sendButton) {
-                  return sendButton;
-              }
-              await sleepMs(100);
+          var sendButton = await waitFor({
+              callback: () => document.querySelector('.new-message-wrapper button[aria-label="Send"]'),
+          });
+          if (!sendButton) {
+              throw new Error('No message send button!');
           }
-
-          throw new Error('No message send button!');
+          return sendButton;
       }
 
       const messageDelete = async () => {
@@ -343,18 +352,18 @@
 
       async function waitForChatsContainer() {
           // Search results appear unpredictably: poll for a few seconds
-          for (var i = 0; i < 50; i++) {
-              var sectionName = [...document.querySelectorAll('#search-container .sidebar-left-section-name')]
-                  .find(el => el.textContent.includes('Chats'));
-              // The chat rows are rendered next to the "Chats" section name
-              var chatsContainer = sectionName && sectionName.parentElement;
-              if (chatsContainer) {
-                  return chatsContainer;
-              }
-              await sleepMs(100);
+          var chatsContainer = await waitFor({
+              callback: () => {
+                  var sectionName = [...document.querySelectorAll('#search-container .sidebar-left-section-name')]
+                      .find(el => el.textContent.includes('Chats'));
+                  // The chat rows are rendered next to the "Chats" section name
+                  return sectionName && sectionName.parentElement;
+              },
+          });
+          if (!chatsContainer) {
+              throw new Error('No chats container in the search results!');
           }
-
-          throw new Error('No chats container in the search results!');
+          return chatsContainer;
       }
 
       function getChatRow(chatsContainer, chatName) {
@@ -374,15 +383,13 @@
 
       async function waitForChatRow(chatsContainer, chatName) {
           // Rows render after the search request: poll for a few seconds
-          for (var i = 0; i < 50; i++) {
-              var chatRow = getChatRow(chatsContainer, chatName);
-              if (chatRow) {
-                  return chatRow;
-              }
-              await sleepMs(100);
+          var chatRow = await waitFor({
+              callback: () => getChatRow(chatsContainer, chatName),
+          });
+          if (!chatRow) {
+              throw new Error(`No "${chatName}" chat row in the search results!`);
           }
-
-          throw new Error(`No "${chatName}" chat row in the search results!`);
+          return chatRow;
       }
 
       const askChatNameAndSwitch = async (chatName) => {
@@ -457,15 +464,14 @@
           elementMouseLeftClick(mainMenuToggle);
 
           // The menu renders asynchronously: poll for it to appear
-          for (var i = 0; i < 20; i++) {
-              menu = findMainMenuElement();
-              if (menu) {
-                  return menu;
-              }
-              await sleepMs(100);
+          var openedMenu = await waitFor({
+              timeout: 2000,
+              callback: findMainMenuElement,
+          });
+          if (!openedMenu) {
+              throw new Error('Main menu did not open!');
           }
-
-          throw new Error('Main menu did not open!');
+          return openedMenu;
       }
 
       const switchAccount = async () => {
