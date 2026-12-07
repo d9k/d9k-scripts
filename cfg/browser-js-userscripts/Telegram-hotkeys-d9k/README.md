@@ -19,8 +19,8 @@ No Tampermonkey `@grant` is required.
 
 ## Keyboard shortcuts
 
-| Keys                | Action                                                            |
-| ------------------- | ----------------------------------------------------------------- |
+| Keys                 | Action                                                            |
+| -------------------- | ----------------------------------------------------------------- |
 | `Ctrl` + `Alt` + `P` | Open the command palette (same as `Ctrl` + `Alt` + `З` on the Russian layout) |
 | `Ctrl` + `Alt` + `C` | **C**opy the message under the cursor                             |
 | `Ctrl` + `Alt` + `E` | **E**dit the message under the cursor                             |
@@ -28,10 +28,11 @@ No Tampermonkey `@grant` is required.
 | `Ctrl` + `Alt` + `R` | **R**epost (open the Forward dialog) for the message under the cursor |
 | `Alt` + `Delete`<br>`Ctrl` + `Delete` | **D**elete the message **safely**: copy it first, then delete |
 | `Ctrl` + `Alt` + `F` | **F**ocus in-chat search                                          |
-| `Alt` + `PageUp`     | Search results: previous                                        |
-| `Alt` + `PageDown`   | Search results: next                                            |
-| `Alt` + `Home`       | Search reset: close results                                   |
-| `Alt` + `End`        | jump to [End] of the chat                                 |
+| `Ctrl` + `Alt` + `U` | Switch ``U``ser account                                           |
+| `Alt` + `PageUp`     | Search results: previous                                          |
+| `Alt` + `PageDown`   | Search results: next                                              |
+| `Alt` + `Home`       | Search reset: close results                                       |
+| `Alt` + `End`        | jump to [End] of the chat                                         |
 
 ## Command palette
 
@@ -46,6 +47,7 @@ No Tampermonkey `@grant` is required.
 - Message: ask chat name to repost
 - Message: /!\ DELETE under mouse cursor
 - Message: safer delete under mouse cursor
+- Switch account
 
 `Message: ask chat name to repost` shows a `window.prompt()` asking for the
 target chat name, then forwards the message there and presses Send — fully

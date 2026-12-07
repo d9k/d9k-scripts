@@ -114,6 +114,9 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
     "Firefox Telegram: MOVE to /shorts/ at mouse cursor" \
       "${SCRIPTS}/win/firefox-telegram-move-to-shorts-at-mouse-cursor.sh" \
    \
+    "Firefox Telegram: repost to /2share/ at mouse cursor" \
+      "${SCRIPTS}/win/firefox-telegram-repost-to-chat-at-mouse-cursor.sh /2share/" \
+   \
     "Firefox Telegram: repost to /2do/ at mouse cursor" \
       "${SCRIPTS}/win/firefox-telegram-repost-to-2do-at-mouse-cursor.sh" \
    \
@@ -171,7 +174,7 @@ sleep 0.1
 # Dispatch: look the chosen title up in COMMANDS_TITLES, run COMMANDS at that index
 for i in "${!COMMANDS_TITLES[@]}"; do
   if [ "${COMMANDS_TITLES[$i]}" = "$RESULT" ]; then
-    "${COMMANDS[$i]}"
+    eval "${COMMANDS[$i]}"
     break
   fi
 done

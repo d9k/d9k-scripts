@@ -2,7 +2,7 @@
 //
 // @name         Telegram hotkeys d9k
 // @namespace    http://tampermonkey.net/
-// @version      2026-11-30
+// @version      2026-12-07
 // @description  try to take over the world!
 // @author       You
 // @match        *://web.telegram.org/*
@@ -439,6 +439,53 @@
           }
       }
 
+      function findMainMenuElement() {
+          return document.querySelector('.btn-menu.was-open[role="menu"]');
+      }
+
+      async function mainMenuOpen() {
+          var menu = findMainMenuElement();
+          if (menu) {
+              return menu;
+          }
+
+          var mainMenuToggle = document.querySelector('#folders-sidebar .btn-menu-toggle');
+          if (!mainMenuToggle) {
+              throw new Error('No main menu toggle!');
+          }
+
+          elementMouseLeftClick(mainMenuToggle);
+
+          // The menu renders asynchronously: poll for it to appear
+          for (var i = 0; i < 20; i++) {
+              menu = findMainMenuElement();
+              if (menu) {
+                  return menu;
+              }
+              await sleepMs(100);
+          }
+
+          throw new Error('Main menu did not open!');
+      }
+
+      const switchAccount = async () => {
+          try {
+              var menu = await mainMenuOpen();
+
+              var anotherAccount = menu.querySelector('.btn-menu-account-item');
+              if (!anotherAccount) {
+                  throw new Error('No account item in the main menu!');
+              }
+
+              anotherAccount.focus();
+              await sleepMs(150);
+              anotherAccount.click();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
       const focusInChatSearch = async () => {
           try {
               const input = document.querySelector('.topbar-search-input-container .input-field-input');
@@ -572,6 +619,13 @@
           goToLatestMessage();
       });
 
+      /** Switch [U]ser account: open the main menu and click the account item */
+      const HOTKEY_SWITCH_ACCOUNT = 'ctrl+alt+u';
+      hotkeys(HOTKEY_SWITCH_ACCOUNT, (e) => {
+          e.preventDefault();
+          switchAccount();
+      });
+
       const commands = [
           { name: `Message: copy under mouse cursor [${HOTKEY_COPY_UNDER_MOUSECURSOR}]`, action: messageCopy },
           { name: `Message: copy link under mouse cursor [${HOTKEY_COPY_LINK_UNDER_MOUSECURSOR}]`, action: messageCopyLink },
@@ -588,6 +642,7 @@
           { name: `Search results: next [${HOTKEY_SEARCH_RESULT_NEXT}]`, action: () => clickSearchResultButton('Next search result') },
           { name: `Search results: close [${HOTKEY_SEARCH_RESULT_CLOSE}]`, action: () => clickSearchResultButton('Clear') },
           { name: `Go to latest message [${HOTKEY_GO_TO_LATEST_MESSAGE}]`, action: goToLatestMessage },
+          { name: `Switch account [${HOTKEY_SWITCH_ACCOUNT}]`, action: switchAccount },
           // { name: 'Print', action: () => window.print() },
           // { name: 'Alert', action: () => alert('Executed Command 2') }
           // Add more commands here
