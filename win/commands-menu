@@ -133,7 +133,10 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
       "${SCRIPTS}/win/firefox-telegram-message-delete.sh" \
    \
     "Firefox Telegram: open cmd palette (Ctrl-Alt-P)" \
-      "${SCRIPTS}/win/firefox-telegram-open-cmd-palette.sh"
+      "${SCRIPTS}/win/firefox-telegram-open-cmd-palette.sh" \
+   \
+    "Firefox Telegram: switch account (Ctrl-Alt-U)" \
+      "${SCRIPTS}/win/firefox-telegram-switch-account.sh"
 fi
 
 # --- always available -------------------------------------------------------
