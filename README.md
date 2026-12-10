@@ -26,6 +26,13 @@ to install it.
 git submodule update --init --recursive
 ```
 
+## Browser JS userscripts
+
+- [cfg/browser-js-userscripts](./cfg/browser-js-userscripts/README.md) — in-browser userscripts for Tampermonkey extension:
+  - [Youtube hotkeys](./cfg/browser-js-userscripts/YT-hotkeys-d9k/README.md)
+  - [Telegram hotkeys](./cfg/browser-js-userscripts/Telegram-hotkeys-d9k/README.md)
+  - [VK hotkeys](./cfg/browser-js-userscripts/VK-hotkeys-d9k/README.md)
+
 ## Markdown Scripts
 
 - [markdown-append-chapter](./markdown-append-chapter) `[-c|--clipboard] [TARGET_FILENAME]` — Append text fragment from stdin or clipboard to markdown/txt file using target file selection in `fzf` and adding header from first URL found in text fragment

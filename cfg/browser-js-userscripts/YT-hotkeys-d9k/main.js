@@ -2,7 +2,7 @@
 //
 // @name         YT hotkeys
 // @namespace    http://tampermonkey.net/
-// @version      2026-12-10
+// @version      2026-12-11
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.youtube.com/*
@@ -31,22 +31,50 @@
             return new Promise(resolve => setTimeout(resolve, ms));
         }
 
+        /**
+         * Poll callback() until it returns a truthy value or the timeout elapses.
+         * Returns that truthy result, or null on timeout.
+         */
+        async function waitFor({callback, timeout = 5000, pulse = 100}) {
+            for (var i = 0; i < timeout / pulse; i++) {
+                var result = await callback();
+                if (result) {
+                    return result;
+                }
+                await sleepMs(pulse);
+            }
+            return null;
+        }
+
+        /**
+         * Un-hide the controls and open the player settings menu.
+         * Returns the settings button, so caller can click it again to close the menu.
+         */
+        var openSettings = async () => {
+            var player = document.querySelector('.html5-video-player');
+            if (!player) {
+                throw new Error('No player');
+            }
+
+            player.classList.remove('ytp-autohide');
+
+            var buttonSettings = document.querySelector('.ytp-settings-button');
+            if (!buttonSettings) {
+                throw new Error('No settings button!');
+            }
+
+            /** Do not toggle the menu closed if it is already opened */
+            if (buttonSettings.getAttribute('aria-expanded') !== 'true') {
+                buttonSettings.click();
+                await sleepMs(200);
+            }
+
+            return buttonSettings;
+        }
+
         var subtitlesSwitchLanguage = async (languageCandidates) => {
             try {
-                var player = document.querySelector('.html5-video-player');
-                if (!player) {
-                    throw new Error('No player');
-                }
-
-                player.classList.remove('ytp-autohide');
-
-                var buttonSettings = document.querySelector('.ytp-settings-button');
-                if (!buttonSettings) {
-                    throw new Error('No settings button!');
-                }
-                buttonSettings.click();
-
-                await sleepMs(200);
+                var buttonSettings = await openSettings();
 
                 var subtitlesButtonLabels = ['Субтитры', 'Subtitles'];
 
@@ -142,6 +170,75 @@
               }
           }
 
+          var getPlaybackSpeedMenu = () => document.querySelector('.ytp-variable-speed-panel-content');
+
+          /** Open playback [S]peed sub-menu */
+          var openPlaybackSpeedMenu = async () => {
+              try {
+                  var speedMenu = getPlaybackSpeedMenu();
+                  if (speedMenu) {
+                      return speedMenu;
+                  }
+
+                  await openSettings();
+
+                  var buttonSpeed = null;
+
+                  for (var label of ['Скорость воспроизведения', 'Playback speed']) {
+                      var xpathButtonSpeed = document.evaluate(
+                          `//div[@class="ytp-menuitem"][contains(., "${label}")]`,
+                          document, null, XPathResult.ANY_TYPE, null
+                      );
+                      buttonSpeed = xpathButtonSpeed.iterateNext();
+                      if (buttonSpeed) {
+                          break;
+                      }
+                  }
+
+                  if (!buttonSpeed) {
+                      throw new Error('No playback speed menu item!');
+                  }
+
+                  buttonSpeed.click();
+
+                  speedMenu = await waitFor({callback: getPlaybackSpeedMenu});
+                  if (!speedMenu) {
+                      throw new Error('Playback speed panel did not appear!');
+                  }
+
+                  return speedMenu;
+
+              } catch (e) {
+                  console.error(logPrefix, e);
+                  throw e;
+              }
+          }
+
+          /**
+           * Step the playback speed.
+           * Inside the panel: 1st .ytp-variable-speed-panel-button is slower, 2nd is faster.
+           */
+          var changePlaybackSpeed = async (makeFaster) => {
+              try {
+                  var speedMenu = await openPlaybackSpeedMenu();
+                  if (!speedMenu) {
+                      throw new Error('No playback speed menu!');
+                  }
+
+                  var buttons = speedMenu.querySelectorAll('.ytp-variable-speed-panel-button');
+                  var button = buttons[makeFaster ? 1 : 0];
+                  if (!button) {
+                      throw new Error('No playback speed step button!');
+                  }
+
+                  button.click();
+
+              } catch (e) {
+                  console.error(logPrefix, e);
+                  throw e;
+              }
+          }
+
           console.log(logPrefix, 'before hotkeys');
 
           /** Switch to [E]nglish subtitles */
@@ -160,6 +257,24 @@
           hotkeys('ctrl+alt+f', (e) => {
               e.preventDefault();
               addToPlaylist();
+          });
+
+          /** Open playback [S]peed menu */
+          hotkeys('ctrl+alt+s', (e) => {
+              e.preventDefault();
+              openPlaybackSpeedMenu();
+          });
+
+          /** Playback [Q]uicker: increase speed */
+          hotkeys('ctrl+alt+q', (e) => {
+              e.preventDefault();
+              changePlaybackSpeed(true);
+          });
+
+          /** Playback [A]lso, slower: decrease speed */
+          hotkeys('ctrl+alt+a', (e) => {
+              e.preventDefault();
+              changePlaybackSpeed(false);
           });
 
           console.log(logPrefix, 'after hotkeys');
