@@ -2,7 +2,7 @@
 //
 // @name         YT hotkeys
 // @namespace    http://tampermonkey.net/
-// @version      2026-11-28
+// @version      2026-12-10
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.youtube.com/*
@@ -99,11 +99,11 @@
 
                 menuLanguage.click();
 
-                await sleepMs(400);
+                await sleepMs(300);
 
                 buttonSubtitles.click();
 
-                await sleepMs(2000);
+                await sleepMs(1000);
 
                 /** Close settings */
                 buttonSettings.click();
