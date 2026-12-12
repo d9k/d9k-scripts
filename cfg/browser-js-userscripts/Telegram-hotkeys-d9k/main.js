@@ -2,7 +2,7 @@
 //
 // @name         Telegram hotkeys d9k
 // @namespace    http://tampermonkey.net/
-// @version      2026-12-07
+// @version      2026-12-12
 // @description  try to take over the world!
 // @author       You
 // @match        *://web.telegram.org/*
@@ -279,10 +279,9 @@
                   if (!listContainer) {
                       return null;
                   }
-                  // Exact chat title text match, e.g. "/save/"
                   return [...listContainer.querySelectorAll('a.row')].find(el => {
                       var peerTitle = el.querySelector('.peer-title');
-                      return peerTitle && peerTitle.textContent.trim() === chatName;
+                      return peerTitle && peerTitle.textContent.trim().startsWith(chatName);
                   });
               },
           });
