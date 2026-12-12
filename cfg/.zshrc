@@ -144,6 +144,12 @@ function save_current_dir_to_history {
 
 PROMPT_SEP=' '
 
+function prompt_part_psx {
+  if [[ -n "$PSN00BSDK_LIBS" ]]; then
+    echo $'%B%F{cyan}'"psx"$'%f%b'
+  fi
+}
+
 function prompt_part_git {
   PROMPT_PART_GIT=
 
@@ -203,13 +209,14 @@ function prompt_part_git {
 }
 
 function prompt_part_jobs {
-  JOBS_COUNT=$(jobs | wc -l)
+  # JOBS_COUNT=$(jobs | wc -l)
+  JOBS_COUNT=$(jobs | grep -v "pwd now" | grep -c '^')
 
   # -1 for newline character
   # let "JOBS_COUNT=JOBS_COUNT-1"
 
   if [[ "$JOBS_COUNT" -gt 0 ]]; then
-    echo $'%F{yellow}'" jobs: $JOBS_COUNT "
+    echo $'%F{yellow}'" jobs: $JOBS_COUNT "$'%f'
   fi
 }
 
@@ -268,8 +275,9 @@ function precmd {
 
   PROMPT_PART_NODE=$(prompt_part_node)
   PROMPT_PART_JOBS=$(prompt_part_jobs)
+  PROMPT_PART_PSX=$(prompt_part_psx)
 
-  PROMPT="${PROMPT}${PROMPT_PART_NODE}${PROMPT_PART_JOBS}"
+  PROMPT="${PROMPT}${PROMPT_PART_NODE}${PROMPT_PART_PSX}${PROMPT_PART_JOBS}"
 
   # user and computer name
   _USER=$USER
@@ -354,7 +362,8 @@ bindkey -s '\eg' 'tig\n'
 bindkey -s '\er' 'branch\n'
 
 alias default_audio_player=smplayer
-alias default_image_viewer=gpicview
+# alias default_image_viewer=gpicview
+alias default_image_viewer=viu
 alias default_mail_viewer=thunderbird
 alias default_office_editor=libreoffice
 alias default_pdf_viewer=zathura-fix
@@ -366,6 +375,7 @@ alias default_video_player=smplayer
 alias default_windows_emulator=wine
 alias default_gba_emulator=mgba-qt
 alias -- gba-emulator=mgba-qt
+alias alternative_image_viewer=vv
 
 alias alternative_pdf_viewer=xreader
 
@@ -380,6 +390,7 @@ alias -s exe=wine
 alias -s gif=default_image_viewer
 alias -s jpeg=default_image_viewer
 alias -s jpg=default_image_viewer
+alias -s webp=default_image_viewer
 alias -s eml=default_mail_viewer
 alias -s gba=default_gba_emulator
 alias -s conf=default_text_editor
@@ -396,6 +407,7 @@ alias -s pdf=default_pdf_viewer
 alias -s gitignore=default_text_editor
 alias -s php=default_text_editor
 alias -s png=default_image_viewer
+alias -s svg=alternative_image_viewer
 alias -s tigrc=default_text_editor
 alias -s torrent=default_torrent_app
 alias -s txt=default_text_editor
