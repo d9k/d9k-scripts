@@ -39,7 +39,7 @@ fi
 #   vidir -v -
 
 # TODO problems with spaces, simple vidir call returned
-vidir
+vidir -v
 
   # tac | \
   # sponge | \
