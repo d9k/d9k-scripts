@@ -54,7 +54,9 @@ yad \
 
 YAD_ANSWER_CODE=$?
 
-sleep 0.2
+# WAS NOT WORKING WITH 0,2 DELAY: message in target chat deleted instead
+# sleep 0.2
+sleep 0.5
 
 # Close the leftover repost dialog
 $SCRIPT_DIR/emulate-escape-key.sh
