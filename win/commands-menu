@@ -96,6 +96,9 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
     "Firefox Telegram: switch to /mu/" \
       "${SCRIPTS}/win/firefox-telegram-switch-to-mu.sh" \
    \
+    "Firefox Telegram: switch to /templates/" \
+      "${SCRIPTS}/win/firefox-telegram-switch-to-chat.sh /templates/" \
+   \
     "Firefox Telegram: MOVE to top at mouse cursor as text" \
       "${SCRIPTS}/win/firefox-telegram-move-to-top-at-mouse-cursor.sh" \
    \
@@ -125,6 +128,9 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
    \
     "Firefox Telegram: paste to /2add/" \
       "${SCRIPTS}/win/firefox-telegram-paste-to-2add.sh" \
+   \
+    "Firefox Telegram: paste to /ent/" \
+      "${SCRIPTS}/win/firefox-telegram-paste-to-chat.sh /ent/" \
    \
     "Firefox Telegram: paste to /mu/" \
       "${SCRIPTS}/win/firefox-telegram-paste-to-mu.sh" \
