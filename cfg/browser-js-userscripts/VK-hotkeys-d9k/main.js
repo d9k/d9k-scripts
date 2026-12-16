@@ -202,16 +202,26 @@
             }
           }
 
-        var clickSaveButton = () => {
-            try {
-                var saveContentSpan = [...document.querySelectorAll('.vkuiButton__content')]
-                    .find(el => el.textContent.includes('Сохранить'));
+        var getSaveButtonElement = () => {
+            var saveContentSpan = [...document.querySelectorAll('.vkuiButton__content')]
+                .find(el => el.textContent.includes('Сохранить'));
 
-                if (!saveContentSpan) {
-                    throw new Error('No saveContentSpan!');
+            return saveContentSpan ? saveContentSpan.closest('button') : null;
+        }
+
+        var getSendButtonElement = () => {
+            return [...document.querySelectorAll('[role="dialog"] button')]
+                .find(el => el.textContent.includes('Отправить')) || null;
+        }
+
+        var clickConfirmButton = () => {
+            try {
+                var confirmButton = getSaveButtonElement() || getSendButtonElement();
+                if (!confirmButton) {
+                    throw new Error('No confirmation button!');
                 }
 
-                saveContentSpan.closest('button').click();
+                confirmButton.click();
 
             } catch (e) {
                 console.error(logPrefix, e);
@@ -261,10 +271,10 @@
               clickReactionMindBlown();
           });
 
-          /** [Y]es / save */
+          /** [Y]es: dialog confirmation (save or send) */
           hotkeys('ctrl+alt+y', (e) => {
               e.preventDefault();
-              clickSaveButton();
+              clickConfirmButton();
           });
 
           console.log(logPrefix, 'after hotkeys. Warning: You MUST click at least once for hotkeys to work');
