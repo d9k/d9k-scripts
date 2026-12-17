@@ -9,6 +9,7 @@
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=telegram.org
 // @run-at       document-start
 // @grant        none
+// @license      MIT
 // ==/UserScript==
 
 /** ========================== */
