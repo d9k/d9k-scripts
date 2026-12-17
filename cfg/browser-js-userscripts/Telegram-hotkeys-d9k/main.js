@@ -2,7 +2,7 @@
 //
 // @name         Telegram hotkeys d9k
 // @namespace    http://tampermonkey.net/
-// @version      2026-12-12
+// @version      2026-12-17
 // @description  try to take over the world!
 // @author       You
 // @match        *://web.telegram.org/*
@@ -528,6 +528,24 @@
       };
 
       /**
+       * Register a single hotkey with consistent semantics:
+       *  - e.preventDefault() is called automatically
+       *  - the handler always returns false, which makes hotkeys-js also call
+       *    preventDefault + stopPropagation()
+       *
+       * @param {string} shortcut  hotkeys-js shortcut string
+       * @param {Function} handler
+       * @param {Object?} options  hotkeys-js per-shortcut options, e.g. { capture: true }
+       */
+      const hotkeyWithPreventDefault = (shortcut, handler, options) => {
+          hotkeys(shortcut, options || {}, (e) => {
+              e.preventDefault();
+              handler(e);
+              return false;
+          });
+      };
+
+      /**
        * [F]ocus in-chat search
        *
        * web.telegram.org handles Ctrl+F itself (global search) and ignores the Alt
@@ -536,52 +554,31 @@
        * in the capture phase, before Telegram's own handler sees the event.
        */
       const HOTKEY_FOCUS_IN_CHAT_SEARCH = 'ctrl+alt+f';
-      hotkeys(HOTKEY_FOCUS_IN_CHAT_SEARCH, { capture: true }, (e) => {
-          focusInChatSearch();
-          return false;
-      });
+      hotkeyWithPreventDefault(HOTKEY_FOCUS_IN_CHAT_SEARCH, focusInChatSearch, { capture: true });
 
       /** [C]opy the message under mouse cursor */
       const HOTKEY_COPY_UNDER_MOUSECURSOR = 'ctrl+alt+c';
-      hotkeys(HOTKEY_COPY_UNDER_MOUSECURSOR, (e) => {
-          e.preventDefault();
-          messageCopy();
-      });
+      hotkeyWithPreventDefault(HOTKEY_COPY_UNDER_MOUSECURSOR, messageCopy);
 
       /** Copy [L]ink of the message under mouse cursor */
       const HOTKEY_COPY_LINK_UNDER_MOUSECURSOR = 'ctrl+alt+l';
-      hotkeys(HOTKEY_COPY_LINK_UNDER_MOUSECURSOR, (e) => {
-          e.preventDefault();
-          messageCopyLink();
-      });
+      hotkeyWithPreventDefault(HOTKEY_COPY_LINK_UNDER_MOUSECURSOR, messageCopyLink);
 
       /** [E]dit the message under mouse cursor */
       const HOTKEY_EDIT_UNDER_MOUSECURSOR = 'ctrl+alt+e';
-      hotkeys(HOTKEY_EDIT_UNDER_MOUSECURSOR, (e) => {
-          e.preventDefault();
-          messageEdit();
-      });
+      hotkeyWithPreventDefault(HOTKEY_EDIT_UNDER_MOUSECURSOR, messageEdit);
 
       /** [S]elect the message under mouse cursor */
       const HOTKEY_SELECT_UNDER_MOUSECURSOR = 'ctrl+alt+s';
-      hotkeys(HOTKEY_SELECT_UNDER_MOUSECURSOR, (e) => {
-          e.preventDefault();
-          messageSelect();
-      });
+      hotkeyWithPreventDefault(HOTKEY_SELECT_UNDER_MOUSECURSOR, messageSelect);
 
       /** [A]sk chat name and switch */
       const HOTKEY_ASK_CHAT_NAME_AND_SWITCH = 'ctrl+alt+a';
-      hotkeys(HOTKEY_ASK_CHAT_NAME_AND_SWITCH, (e) => {
-          e.preventDefault();
-          askChatNameAndSwitch();
-      });
+      hotkeyWithPreventDefault(HOTKEY_ASK_CHAT_NAME_AND_SWITCH, askChatNameAndSwitch);
 
       /** [R]epost (forward) the message under mouse cursor */
       const HOTKEY_REPOST_UNDER_MOUSECURSOR = 'ctrl+alt+r';
-      hotkeys(HOTKEY_REPOST_UNDER_MOUSECURSOR, (e) => {
-          e.preventDefault();
-          messageRepostDialogOpen();
-      });
+      hotkeyWithPreventDefault(HOTKEY_REPOST_UNDER_MOUSECURSOR, messageRepostDialogOpen);
 
       /**
        * [D]elete: safer delete (copy first, then delete) the message under mouse cursor
@@ -591,45 +588,27 @@
        * non-string key with '' (see the bundled library), so the handler never runs
        */
       const HOTKEY_SAFER_DELETE_UNDER_MOUSECURSOR = 'alt+delete, ctrl+delete';
-      hotkeys(HOTKEY_SAFER_DELETE_UNDER_MOUSECURSOR, (e) => {
-          e.preventDefault();
-          messageSaferDelete();
-      });
+      hotkeyWithPreventDefault(HOTKEY_SAFER_DELETE_UNDER_MOUSECURSOR, messageSaferDelete);
 
       /** Search results: previous */
       const HOTKEY_SEARCH_RESULT_PREVIOUS = 'alt+pageup';
-      hotkeys(HOTKEY_SEARCH_RESULT_PREVIOUS, (e) => {
-          e.preventDefault();
-          clickSearchResultButton('Previous search result');
-      });
+      hotkeyWithPreventDefault(HOTKEY_SEARCH_RESULT_PREVIOUS, () => clickSearchResultButton('Previous search result'));
 
       /** Search results: next */
       const HOTKEY_SEARCH_RESULT_NEXT = 'alt+pagedown';
-      hotkeys(HOTKEY_SEARCH_RESULT_NEXT, (e) => {
-          e.preventDefault();
-          clickSearchResultButton('Next search result');
-      });
+      hotkeyWithPreventDefault(HOTKEY_SEARCH_RESULT_NEXT, () => clickSearchResultButton('Next search result'));
 
       /** Search results: close */
       const HOTKEY_SEARCH_RESULT_CLOSE = 'alt+home';
-      hotkeys(HOTKEY_SEARCH_RESULT_CLOSE, (e) => {
-          e.preventDefault();
-          clickSearchResultButton('Clear');
-      });
+      hotkeyWithPreventDefault(HOTKEY_SEARCH_RESULT_CLOSE, () => clickSearchResultButton('Clear'));
 
       /** Go to the latest message: jump to [End] of the chat */
       const HOTKEY_GO_TO_LATEST_MESSAGE = 'alt+end';
-      hotkeys(HOTKEY_GO_TO_LATEST_MESSAGE, (e) => {
-          e.preventDefault();
-          goToLatestMessage();
-      });
+      hotkeyWithPreventDefault(HOTKEY_GO_TO_LATEST_MESSAGE, goToLatestMessage);
 
       /** Switch [U]ser account: open the main menu and click the account item */
       const HOTKEY_SWITCH_ACCOUNT = 'ctrl+alt+u';
-      hotkeys(HOTKEY_SWITCH_ACCOUNT, (e) => {
-          e.preventDefault();
-          switchAccount();
-      });
+      hotkeyWithPreventDefault(HOTKEY_SWITCH_ACCOUNT, switchAccount);
 
       const commands = [
           { name: `Message: copy under mouse cursor [${HOTKEY_COPY_UNDER_MOUSECURSOR}]`, action: messageCopy },
