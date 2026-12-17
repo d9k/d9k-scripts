@@ -3,7 +3,7 @@
 // @name         Telegram hotkeys d9k
 // @namespace    http://tampermonkey.net/
 // @version      2026-12-17
-// @description  try to take over the world!
+// @description  Adds keyboard shortcuts and a command palette for the most frequent message operations.
 // @author       You
 // @match        *://web.telegram.org/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=telegram.org
