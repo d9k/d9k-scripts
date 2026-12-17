@@ -28,522 +28,7 @@
     setTimeout(() => {
       'use strict';
 
-      const injectStyle = (css) => {
-          const style = document.createElement('style');
-          style.textContent = css;
-          document.head.appendChild(style);
-      };
-
       injectStyle(commandPaletteCss);
-
-      function sleepMs(ms) {
-          return new Promise(resolve => setTimeout(resolve, ms));
-      }
-
-      /**
-       * Poll callback() until it returns a truthy value or the timeout elapses.
-       * Returns that truthy result, or null on timeout.
-       */
-      async function waitFor({callback, timeout = 5000, pulse = 100}) {
-          for (var i = 0; i < timeout / pulse; i++) {
-              var result = await callback();
-              if (result) {
-                  return result;
-              }
-              await sleepMs(pulse);
-          }
-          return null;
-      }
-
-      function elementMouseRightClick(element) {
-          var rect = element.getBoundingClientRect();
-          var rightClickEvents = ['pointerdown', 'mousedown', 'contextmenu', 'mouseup'];
-          for (var eventName of rightClickEvents) {
-              element.dispatchEvent(new MouseEvent(eventName, {
-                  bubbles: true, cancelable: true, view: window, button: 2,
-                  clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2
-              }));
-          }
-      }
-
-      function elementMouseLeftClick(element) {
-          // element.click() dispatches only "click": React handlers listening to pointer/mouse
-          // events never fire, so the whole press sequence is simulated at the element center
-          var rect = element.getBoundingClientRect();
-          var leftClickEvents = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
-          for (var eventName of leftClickEvents) {
-              var eventClass = eventName.startsWith('pointer') ? PointerEvent : MouseEvent;
-              element.dispatchEvent(new eventClass(eventName, {
-                  bubbles: true, cancelable: true, view: window, button: 0, buttons: 1,
-                  clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 4
-              }));
-          }
-      }
-
-      async function waitForMessageContextMenu() {
-          // Unpredictable appearance: poll for a few seconds
-          var contextMenu = await waitFor({
-              timeout: 2000,
-              callback: () => document.getElementById('bubble-contextmenu'),
-          });
-          if (!contextMenu) {
-              throw new Error('No message context menu!');
-          }
-          return contextMenu;
-      }
-
-      function contextMenuFindItem(contextMenu, label) {
-          var itemText = [...contextMenu.querySelectorAll('.btn-menu-item .btn-menu-item-text')]
-              .find(el => el.textContent.includes(label));
-
-          if (!itemText) {
-              return null;
-          }
-
-          return itemText.closest('.btn-menu-item');
-      }
-
-      async function clickDeleteConfirmationButton() {
-          // Delete confirmation dialog appears after a while; poll for its button
-          var confirmButton = await waitFor({
-              callback: () => [...document.querySelectorAll('button')]
-                  .find(b => b.offsetParent && b.textContent.trim() === 'Delete'),
-          });
-          if (!confirmButton) { throw new Error('No delete confirmation button!'); }
-          confirmButton.click();
-      }
-
-      async function messageContextMenuAction(labels) {
-          // A link inside the hovered bubble has its own context menu: right-click it instead of the bubble
-          var targetElement = document.querySelector('.bubble .anchor-url:hover');
-          if (!targetElement) {
-              targetElement = document.querySelector('.bubble:hover');
-          }
-          if (!targetElement) {
-              throw new Error('No hovered message bubble!');
-          }
-
-          // Interface versions differ in item labels: accept synonyms to try in a row
-          if (!Array.isArray(labels)) {
-              labels = [labels];
-          }
-
-          elementMouseRightClick(targetElement);
-
-          var contextMenu = await waitForMessageContextMenu();
-
-          var menuItem = null;
-          for (var label of labels) {
-              menuItem = contextMenuFindItem(contextMenu, label);
-              if (menuItem) {
-                break;
-              }
-          }
-          if (!menuItem) {
-              throw new Error(`No "${labels.join('" or "')}" message context menu item!`);
-          }
-
-          // Focus the item (role="menuitem" tabindex="0") and hold it before clicking
-          menuItem.focus();
-
-          // await sleepMs(600);
-          await sleepMs(500);
-
-          menuItem.click();
-      }
-
-      const messageCopy = async () => {
-          try {
-              await messageContextMenuAction('Copy');
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      function copyTextToClipboard(text) {
-          // web.telegram.org is a secure context: use the async Clipboard API
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-              return navigator.clipboard.writeText(text);
-          }
-
-          throw new Error('Clipboard API unavailable!');
-
-          // Fallback to a hidden textarea + execCommand, commented out on purpose
-          // return new Promise((resolve, reject) => {
-          //     var textarea = document.createElement('textarea');
-          //     textarea.value = text;
-          //     textarea.style.position = 'fixed';
-          //     textarea.style.opacity = '0';
-          //     document.body.appendChild(textarea);
-          //     textarea.select();
-          //     try {
-          //         document.execCommand('copy') ? resolve() : reject(new Error('execCommand copy failed!'));
-          //     } catch (e) {
-          //         reject(e);
-          //     } finally {
-          //         document.body.removeChild(textarea);
-          //     }
-          // });
-      }
-
-      const messageCopyLink = async () => {
-          // If hovering a link inside the message bubble, just take its href and copy it
-          try {
-              var targetElement = document.querySelector('.bubble .anchor-url:hover');
-              var href = targetElement && (targetElement.href || targetElement.getAttribute('href'));
-
-              if (href) {
-                  await copyTextToClipboard(href);
-                  return;
-              }
-          } catch (e) {
-              console.warn(logPrefix, 'Direct link href copy failed, falling back to the context menu:', e);
-          }
-
-          try {
-              await messageContextMenuAction([
-                'Copy Link',
-                // 'Copy Message Link'
-              ]);
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const messageSelect = async () => {
-          try {
-              await messageContextMenuAction([ 'Select', ]);
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const messageEdit = async () => {
-          try {
-              await messageContextMenuAction('Edit');
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const messageRepostDialogOpen = async () => {
-          try {
-              await messageContextMenuAction('Forward');
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      function pressEnterKey(element) {
-          if (!element) {
-            element = document;
-          }
-          for (var eventName of ['keydown', 'keyup']) {
-              element.dispatchEvent(new KeyboardEvent(eventName, {
-                  bubbles: true, cancelable: true, composed: true,
-                  key: 'Enter', code: 'Enter', keyCode: 13, which: 13
-              }));
-          }
-      }
-
-      function inputNativeValue(input, value) {
-          // React overwrites the input .value set directly, so use the native HTMLInputElement setter
-          var nativeValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-          nativeValueSetter.call(input, value);
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      async function waitForRepostDialogSearchInput() {
-          // Unpredictable appearance: poll for a few seconds
-          var searchInput = await waitFor({
-              timeout: 2000,
-              callback: () => document.querySelector('input.selector-search-input'),
-          });
-          if (!searchInput) {
-              throw new Error('No repost dialog search input!');
-          }
-          return searchInput;
-      }
-
-      async function waitForRepostDialogRow(chatName) {
-          // Unpredictable appearance: poll for a few seconds
-          var row = await waitFor({
-              timeout: 7000,
-              callback: () => {
-                  var listContainer = document.querySelector('.popup-body .selector-height-container');
-                  if (!listContainer) {
-                      return null;
-                  }
-                  return [...listContainer.querySelectorAll('a.row')].find(el => {
-                      var peerTitle = el.querySelector('.peer-title');
-                      return peerTitle && peerTitle.textContent.trim().startsWith(chatName);
-                  });
-              },
-          });
-          if (!row) {
-              throw new Error(`No "${chatName}" row in the repost dialog!`);
-          }
-          return row;
-      }
-
-      async function waitForMessageSendButton() {
-          // Unpredictable appearance: poll for a few seconds
-          var sendButton = await waitFor({
-              callback: () => document.querySelector('.new-message-wrapper button[aria-label="Send"]'),
-          });
-          if (!sendButton) {
-              throw new Error('No message send button!');
-          }
-          return sendButton;
-      }
-
-      const messageDelete = async () => {
-          try {
-              await messageContextMenuAction('Delete');
-              await clickDeleteConfirmationButton();
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const messageSaferDelete = async () => {
-          try {
-              // Copy before delete, so the text can be pasted back
-              await messageCopy();
-              await sleepMs(300);
-              await messageDelete();
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const messageAskChatNameToRepost = async (chatName) => {
-          try {
-              if (!chatName) {
-                  chatName = window.prompt('Chat name to move the message to');
-                  if (!chatName) { throw new Error('No chat name!'); }
-              }
-
-              await messageRepostDialogOpen();
-
-              var searchInput = await waitForRepostDialogSearchInput();
-              searchInput.focus();
-              inputNativeValue(searchInput, chatName);
-              pressEnterKey(searchInput);
-              await sleepMs(1200);
-
-              var chatRow = await waitForRepostDialogRow(chatName);
-              chatRow.click();
-              await sleepMs(1500);
-              (await waitForMessageSendButton()).click();
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      async function waitForChatsContainer() {
-          // Search results appear unpredictably: poll for a few seconds
-          var chatsContainer = await waitFor({
-              callback: () => {
-                  var sectionName = [...document.querySelectorAll('#search-container .sidebar-left-section-name')]
-                      .find(el => el.textContent.includes('Chats'));
-                  // The chat rows are rendered next to the "Chats" section name
-                  return sectionName && sectionName.parentElement;
-              },
-          });
-          if (!chatsContainer) {
-              throw new Error('No chats container in the search results!');
-          }
-          return chatsContainer;
-      }
-
-      function getChatRow(chatsContainer, chatName) {
-          if (!chatsContainer) {
-              return null;
-          }
-
-          var peerTitle = [...chatsContainer.querySelectorAll('.peer-title')]
-              .find(el => el.textContent.includes(chatName));
-          if (!peerTitle) {
-              return null;
-          }
-
-          // Clicking the title text does nothing: the whole row is the clickable element
-          return peerTitle.closest('.row-clickable');
-      }
-
-      async function waitForChatRow(chatsContainer, chatName) {
-          // Rows render after the search request: poll for a few seconds
-          var chatRow = await waitFor({
-              callback: () => getChatRow(chatsContainer, chatName),
-          });
-          if (!chatRow) {
-              throw new Error(`No "${chatName}" chat row in the search results!`);
-          }
-          return chatRow;
-      }
-
-      const askChatNameAndSwitch = async (chatName) => {
-          try {
-              if (!chatName) {
-                  chatName = window.prompt('Chat name to switch to');
-                  if (!chatName) { throw new Error('No chat name!'); }
-              }
-
-              // The chat may already be visible in the chat list: no search needed then
-              var chatRow = getChatRow(document.querySelector('.chatlist-top'), chatName);
-              if (!chatRow) {
-                  var searchInput = document.querySelector('.main-search-sidebar-header input[aria-label="Search"]');
-                  if (!searchInput) {
-                      throw new Error('No chat list search input!');
-                  }
-                  searchInput.focus();
-                  inputNativeValue(searchInput, chatName);
-                  pressEnterKey(searchInput);
-
-                  var chatsContainer = await waitForChatsContainer();
-                  chatRow = await waitForChatRow(chatsContainer, chatName);
-              }
-
-              elementMouseLeftClick(chatRow);
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const clickSearchResultButton = (label) => {
-          try {
-              var button = document.querySelector(`.topbar-search-input-tools button[aria-label="${label}"]`);
-              if (!button) {
-                  throw new Error(`No "${label}" search result button!`);
-              }
-              button.click();
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const goToLatestMessage = () => {
-          try {
-              var button = document.querySelector('button[aria-label="Go to latest message"]');
-              if (!button) {
-                  throw new Error('No "Go to latest message" button!');
-              }
-              button.click();
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      function findMainMenuElement() {
-          return document.querySelector('.btn-menu.was-open[role="menu"]');
-      }
-
-      async function mainMenuOpen() {
-          var menu = findMainMenuElement();
-          if (menu) {
-              return menu;
-          }
-
-          var mainMenuToggle = document.querySelector('#folders-sidebar .btn-menu-toggle');
-          if (!mainMenuToggle) {
-              throw new Error('No main menu toggle!');
-          }
-
-          elementMouseLeftClick(mainMenuToggle);
-
-          // The menu renders asynchronously: poll for it to appear
-          var openedMenu = await waitFor({
-              timeout: 2000,
-              callback: findMainMenuElement,
-          });
-          if (!openedMenu) {
-              throw new Error('Main menu did not open!');
-          }
-          return openedMenu;
-      }
-
-      const switchAccount = async () => {
-          try {
-              var menu = await mainMenuOpen();
-
-              var anotherAccount = menu.querySelector('.btn-menu-account-item');
-              if (!anotherAccount) {
-                  throw new Error('No account item in the main menu!');
-              }
-
-              anotherAccount.focus();
-              await sleepMs(150);
-              anotherAccount.click();
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      const focusInChatSearch = async () => {
-          try {
-              const input = document.querySelector('.topbar-search-input-container .input-field-input');
-              if (!input) {
-                  // Clicking the topbar search button opens the field and focuses it automatically
-                  const searchButton = document.querySelector('.topbar button[aria-label="Search"]');
-                  if (!searchButton) {
-                      throw new Error('In-chat search button not found!');
-                  }
-                  searchButton.click();
-                  return;
-              }
-              input.focus();
-
-          } catch (e) {
-              console.error(logPrefix, e);
-          }
-      }
-
-      /**
-       * The bundled hotkeys-js silently drops every shortcut when the event target
-       * is a form field or a contenteditable node:
-       * see  https://github.com/jaywcjlove/hotkeys-js#filter
-       *
-       * On web.telegram.org the message compose box is a contenteditable div that is
-       * focused almost all the time, so no hotkey ever reached its handler.
-       * Allow shortcuts everywhere except inside our own command palette
-       */
-      hotkeys.filter = (event) => {
-          var target = event.target || event.srcElement;
-          if (target.closest && target.closest('.command-palette')) {
-              return false;
-          }
-          return true;
-      };
-
-      /**
-       * Register a single hotkey with consistent semantics:
-       *  - e.preventDefault() is called automatically
-       *  - the handler always returns false, which makes hotkeys-js also call
-       *    preventDefault + stopPropagation()
-       *
-       * @param {string} shortcut  hotkeys-js shortcut string
-       * @param {Function} handler
-       * @param {Object?} options  hotkeys-js per-shortcut options, e.g. { capture: true }
-       */
-      const hotkeyWithPreventDefault = (shortcut, handler, options) => {
-          hotkeys(shortcut, options || {}, (e) => {
-              e.preventDefault();
-              handler(e);
-              return false;
-          });
-      };
 
       /**
        * [F]ocus in-chat search
@@ -663,6 +148,454 @@
       console.log(logPrefix, 'After commands menu init. Ctrl+Alt+P to run commands');
 
       console.log(logPrefix, 'after hotkeys. Warning: You MUST click at least once for hotkeys to work');
+
+      async function waitForMessageContextMenu() {
+          // Unpredictable appearance: poll for a few seconds
+          var contextMenu = await waitFor({
+              timeout: 2000,
+              callback: () => document.getElementById('bubble-contextmenu'),
+          });
+          if (!contextMenu) {
+              throw new Error('No message context menu!');
+          }
+          return contextMenu;
+      }
+
+      function contextMenuFindItem(contextMenu, label) {
+          var itemText = [...contextMenu.querySelectorAll('.btn-menu-item .btn-menu-item-text')]
+              .find(el => el.textContent.includes(label));
+
+          if (!itemText) {
+              return null;
+          }
+
+          return itemText.closest('.btn-menu-item');
+      }
+
+      async function clickDeleteConfirmationButton() {
+          // Delete confirmation dialog appears after a while; poll for its button
+          var confirmButton = await waitFor({
+              callback: () => [...document.querySelectorAll('button')]
+                  .find(b => b.offsetParent && b.textContent.trim() === 'Delete'),
+          });
+          if (!confirmButton) { throw new Error('No delete confirmation button!'); }
+          confirmButton.click();
+      }
+
+      async function messageContextMenuAction(labels) {
+          // A link inside the hovered bubble has its own context menu: right-click it instead of the bubble
+          var targetElement = document.querySelector('.bubble .anchor-url:hover');
+          if (!targetElement) {
+              targetElement = document.querySelector('.bubble:hover');
+          }
+          if (!targetElement) {
+              throw new Error('No hovered message bubble!');
+          }
+
+          // Interface versions differ in item labels: accept synonyms to try in a row
+          if (!Array.isArray(labels)) {
+              labels = [labels];
+          }
+
+          elementMouseRightClick(targetElement);
+
+          var contextMenu = await waitForMessageContextMenu();
+
+          var menuItem = null;
+          for (var label of labels) {
+              menuItem = contextMenuFindItem(contextMenu, label);
+              if (menuItem) {
+                break;
+              }
+          }
+          if (!menuItem) {
+              throw new Error(`No "${labels.join('" or "')}" message context menu item!`);
+          }
+
+          // Focus the item (role="menuitem" tabindex="0") and hold it before clicking
+          menuItem.focus();
+
+          // await sleepMs(600);
+          await sleepMs(500);
+
+          menuItem.click();
+      }
+
+      async function messageCopy() {
+          try {
+              await messageContextMenuAction('Copy');
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      function copyTextToClipboard(text) {
+          // web.telegram.org is a secure context: use the async Clipboard API
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+              return navigator.clipboard.writeText(text);
+          }
+
+          throw new Error('Clipboard API unavailable!');
+
+          // Fallback to a hidden textarea + execCommand, commented out on purpose
+          // return new Promise((resolve, reject) => {
+          //     var textarea = document.createElement('textarea');
+          //     textarea.value = text;
+          //     textarea.style.position = 'fixed';
+          //     textarea.style.opacity = '0';
+          //     document.body.appendChild(textarea);
+          //     textarea.select();
+          //     try {
+          //         document.execCommand('copy') ? resolve() : reject(new Error('execCommand copy failed!'));
+          //     } catch (e) {
+          //         reject(e);
+          //     } finally {
+          //         document.body.removeChild(textarea);
+          //     }
+          // });
+      }
+
+      async function messageCopyLink() {
+          // If hovering a link inside the message bubble, just take its href and copy it
+          try {
+              var targetElement = document.querySelector('.bubble .anchor-url:hover');
+              var href = targetElement && (targetElement.href || targetElement.getAttribute('href'));
+
+              if (href) {
+                  await copyTextToClipboard(href);
+                  return;
+              }
+          } catch (e) {
+              console.warn(logPrefix, 'Direct link href copy failed, falling back to the context menu:', e);
+          }
+
+          try {
+              await messageContextMenuAction([
+                'Copy Link',
+                // 'Copy Message Link'
+              ]);
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      async function messageSelect() {
+          try {
+              await messageContextMenuAction([ 'Select', ]);
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      async function messageEdit() {
+          try {
+              await messageContextMenuAction('Edit');
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      async function messageRepostDialogOpen() {
+          try {
+              await messageContextMenuAction('Forward');
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      function pressEnterKey(element) {
+          if (!element) {
+            element = document;
+          }
+          for (var eventName of ['keydown', 'keyup']) {
+              element.dispatchEvent(new KeyboardEvent(eventName, {
+                  bubbles: true, cancelable: true, composed: true,
+                  key: 'Enter', code: 'Enter', keyCode: 13, which: 13
+              }));
+          }
+      }
+
+      function inputNativeValue(input, value) {
+          // React overwrites the input .value set directly, so use the native HTMLInputElement setter
+          var nativeValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          nativeValueSetter.call(input, value);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      async function waitForRepostDialogSearchInput() {
+          // Unpredictable appearance: poll for a few seconds
+          var searchInput = await waitFor({
+              timeout: 2000,
+              callback: () => document.querySelector('input.selector-search-input'),
+          });
+          if (!searchInput) {
+              throw new Error('No repost dialog search input!');
+          }
+          return searchInput;
+      }
+
+      async function waitForRepostDialogRow(chatName) {
+          // Unpredictable appearance: poll for a few seconds
+          var row = await waitFor({
+              timeout: 7000,
+              callback: () => {
+                  var listContainer = document.querySelector('.popup-body .selector-height-container');
+                  if (!listContainer) {
+                      return null;
+                  }
+                  return [...listContainer.querySelectorAll('a.row')].find(el => {
+                      var peerTitle = el.querySelector('.peer-title');
+                      return peerTitle && peerTitle.textContent.trim().startsWith(chatName);
+                  });
+              },
+          });
+          if (!row) {
+              throw new Error(`No "${chatName}" row in the repost dialog!`);
+          }
+          return row;
+      }
+
+      async function waitForMessageSendButton() {
+          // Unpredictable appearance: poll for a few seconds
+          var sendButton = await waitFor({
+              callback: () => document.querySelector('.new-message-wrapper button[aria-label="Send"]'),
+          });
+          if (!sendButton) {
+              throw new Error('No message send button!');
+          }
+          return sendButton;
+      }
+
+      async function messageDelete() {
+          try {
+              await messageContextMenuAction('Delete');
+              await clickDeleteConfirmationButton();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      async function messageSaferDelete() {
+          try {
+              // Copy before delete, so the text can be pasted back
+              await messageCopy();
+              await sleepMs(300);
+              await messageDelete();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      async function messageAskChatNameToRepost(chatName) {
+          try {
+              if (!chatName) {
+                  chatName = window.prompt('Chat name to move the message to');
+                  if (!chatName) { throw new Error('No chat name!'); }
+              }
+
+              await messageRepostDialogOpen();
+
+              var searchInput = await waitForRepostDialogSearchInput();
+              searchInput.focus();
+              inputNativeValue(searchInput, chatName);
+              pressEnterKey(searchInput);
+              await sleepMs(1200);
+
+              var chatRow = await waitForRepostDialogRow(chatName);
+              chatRow.click();
+              await sleepMs(1500);
+              (await waitForMessageSendButton()).click();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      async function waitForChatsContainer() {
+          // Search results appear unpredictably: poll for a few seconds
+          var chatsContainer = await waitFor({
+              callback: () => {
+                  var sectionName = [...document.querySelectorAll('#search-container .sidebar-left-section-name')]
+                      .find(el => el.textContent.includes('Chats'));
+                  // The chat rows are rendered next to the "Chats" section name
+                  return sectionName && sectionName.parentElement;
+              },
+          });
+          if (!chatsContainer) {
+              throw new Error('No chats container in the search results!');
+          }
+          return chatsContainer;
+      }
+
+      function getChatRow(chatsContainer, chatName) {
+          if (!chatsContainer) {
+              return null;
+          }
+
+          var peerTitle = [...chatsContainer.querySelectorAll('.peer-title')]
+              .find(el => el.textContent.includes(chatName));
+          if (!peerTitle) {
+              return null;
+          }
+
+          // Clicking the title text does nothing: the whole row is the clickable element
+          return peerTitle.closest('.row-clickable');
+      }
+
+      async function waitForChatRow(chatsContainer, chatName) {
+          // Rows render after the search request: poll for a few seconds
+          var chatRow = await waitFor({
+              callback: () => getChatRow(chatsContainer, chatName),
+          });
+          if (!chatRow) {
+              throw new Error(`No "${chatName}" chat row in the search results!`);
+          }
+          return chatRow;
+      }
+
+      async function askChatNameAndSwitch(chatName) {
+          try {
+              if (!chatName) {
+                  chatName = window.prompt('Chat name to switch to');
+                  if (!chatName) { throw new Error('No chat name!'); }
+              }
+
+              // The chat may already be visible in the chat list: no search needed then
+              var chatRow = getChatRow(document.querySelector('.chatlist-top'), chatName);
+              if (!chatRow) {
+                  var searchInput = document.querySelector('.main-search-sidebar-header input[aria-label="Search"]');
+                  if (!searchInput) {
+                      throw new Error('No chat list search input!');
+                  }
+                  searchInput.focus();
+                  inputNativeValue(searchInput, chatName);
+                  pressEnterKey(searchInput);
+
+                  var chatsContainer = await waitForChatsContainer();
+                  chatRow = await waitForChatRow(chatsContainer, chatName);
+              }
+
+              elementMouseLeftClick(chatRow);
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      function clickSearchResultButton(label) {
+          try {
+              var button = document.querySelector(`.topbar-search-input-tools button[aria-label="${label}"]`);
+              if (!button) {
+                  throw new Error(`No "${label}" search result button!`);
+              }
+              button.click();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      function goToLatestMessage() {
+          try {
+              var button = document.querySelector('button[aria-label="Go to latest message"]');
+              if (!button) {
+                  throw new Error('No "Go to latest message" button!');
+              }
+              button.click();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      function findMainMenuElement() {
+          return document.querySelector('.btn-menu.was-open[role="menu"]');
+      }
+
+      async function mainMenuOpen() {
+          var menu = findMainMenuElement();
+          if (menu) {
+              return menu;
+          }
+
+          var mainMenuToggle = document.querySelector('#folders-sidebar .btn-menu-toggle');
+          if (!mainMenuToggle) {
+              throw new Error('No main menu toggle!');
+          }
+
+          elementMouseLeftClick(mainMenuToggle);
+
+          // The menu renders asynchronously: poll for it to appear
+          var openedMenu = await waitFor({
+              timeout: 2000,
+              callback: findMainMenuElement,
+          });
+          if (!openedMenu) {
+              throw new Error('Main menu did not open!');
+          }
+          return openedMenu;
+      }
+
+      async function switchAccount() {
+          try {
+              var menu = await mainMenuOpen();
+
+              var anotherAccount = menu.querySelector('.btn-menu-account-item');
+              if (!anotherAccount) {
+                  throw new Error('No account item in the main menu!');
+              }
+
+              anotherAccount.focus();
+              await sleepMs(150);
+              anotherAccount.click();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      async function focusInChatSearch() {
+          try {
+              const input = document.querySelector('.topbar-search-input-container .input-field-input');
+              if (!input) {
+                  // Clicking the topbar search button opens the field and focuses it automatically
+                  const searchButton = document.querySelector('.topbar button[aria-label="Search"]');
+                  if (!searchButton) {
+                      throw new Error('In-chat search button not found!');
+                  }
+                  searchButton.click();
+                  return;
+              }
+              input.focus();
+
+          } catch (e) {
+              console.error(logPrefix, e);
+          }
+      }
+
+      /**
+       * The bundled hotkeys-js silently drops every shortcut when the event target
+       * is a form field or a contenteditable node:
+       * see  https://github.com/jaywcjlove/hotkeys-js#filter
+       *
+       * On web.telegram.org the message compose box is a contenteditable div that is
+       * focused almost all the time, so no hotkey ever reached its handler.
+       * Allow shortcuts everywhere except inside our own command palette
+       */
+      hotkeys.filter = (event) => {
+          var target = event.target || event.srcElement;
+          if (target.closest && target.closest('.command-palette')) {
+              return false;
+          }
+          return true;
+      };
+
   }, 0);
 
   // commandPalette.css is inlined: a userscript cannot link a local stylesheet
@@ -735,6 +668,74 @@
       white-space: nowrap;
   }
   `;
+
+  const injectStyle = (css) => {
+      const style = document.createElement('style');
+      style.textContent = css;
+      document.head.appendChild(style);
+  };
+
+  function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /**
+   * Poll callback() until it returns a truthy value or the timeout elapses.
+   * Returns that truthy result, or null on timeout.
+   */
+  async function waitFor({callback, timeout = 5000, pulse = 100}) {
+      for (var i = 0; i < timeout / pulse; i++) {
+          var result = await callback();
+          if (result) {
+              return result;
+          }
+          await sleepMs(pulse);
+      }
+      return null;
+  }
+
+  /**
+   * Register a single hotkey with consistent semantics:
+   *  - e.preventDefault() is called automatically
+   *  - the handler always returns false, which makes hotkeys-js also call
+   *    preventDefault + stopPropagation()
+   *
+   * @param {string} shortcut  hotkeys-js shortcut string
+   * @param {Function} handler
+   * @param {Object?} options  hotkeys-js per-shortcut options, e.g. { capture: true }
+   */
+  function hotkeyWithPreventDefault (shortcut, handler, options) {
+      hotkeys(shortcut, options || {}, (e) => {
+          e.preventDefault();
+          handler(e);
+          return false;
+      });
+  };
+
+  function elementMouseRightClick(element) {
+      var rect = element.getBoundingClientRect();
+      var rightClickEvents = ['pointerdown', 'mousedown', 'contextmenu', 'mouseup'];
+      for (var eventName of rightClickEvents) {
+          element.dispatchEvent(new MouseEvent(eventName, {
+              bubbles: true, cancelable: true, view: window, button: 2,
+              clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2
+          }));
+      }
+  }
+
+  function elementMouseLeftClick(element) {
+      // element.click() dispatches only "click": React handlers listening to pointer/mouse
+      // events never fire, so the whole press sequence is simulated at the element center
+      var rect = element.getBoundingClientRect();
+      var leftClickEvents = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+      for (var eventName of leftClickEvents) {
+          var eventClass = eventName.startsWith('pointer') ? PointerEvent : MouseEvent;
+          element.dispatchEvent(new eventClass(eventName, {
+              bubbles: true, cancelable: true, view: window, button: 0, buttons: 1,
+              clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 4
+          }));
+      }
+  }
 
 })();
 
