@@ -13,13 +13,14 @@ No Tampermonkey `@grant` is required.
 
 ## Keyboard shortcuts
 
-| Keys                 | Action                                          |
-| -------------------- | ----------------------------------------------- |
-| `Ctrl` + `Alt` + `R` | **R**epost the track (opens the share dialog)    |
-| `Ctrl` + `Alt` + `A` | **A**dd the track to a playlist                  |
-| `Ctrl` + `Alt` + `L` | **L**ike the track                               |
-| `Ctrl` + `Alt` + `E` | **E**xploding head reaction                      |
-| `Ctrl` + `Alt` + `Y` | **Y**es, confirm                        |
+| Keys                 | Action                                        |
+| -------------------- | --------------------------------------------- |
+| `Ctrl` + `Alt` + `R` | **R**epost the track (opens the share dialog) |
+| `Ctrl` + `Alt` + `A` | **A**dd the track to a playlist               |
+| `Ctrl` + `Alt` + `L` | **L**ike the track                            |
+| `Ctrl` + `Alt` + `E` | **E**xploding head reaction                   |
+| `Ctrl` + `Alt` + `F` | **F**ind in chat (opens search)               |
+| `Ctrl` + `Alt` + `Y` | **Y**es, confirm                              |
 
 ## Dependencies
 

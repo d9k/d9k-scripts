@@ -2,7 +2,7 @@
 //
 // @name         VK hotkeys d9k
 // @namespace    http://tampermonkey.net/
-// @version      2026-11-19
+// @version      2026-12-18
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.vk.ru/*
@@ -242,6 +242,24 @@
             }
           }
 
+        var clickSearchInChatButton = () => {
+            try {
+                var searchButton = document.querySelector('.ConvoHeader__controls button[aria-label="Поиск по чату"]');
+                if (searchButton) {
+                    searchButton.click();
+                    return;
+                }
+
+                var searchInput = document.querySelector('.ConvoList__header input.vkuiSearch__nativeInput');
+                if (!searchInput) {
+                    throw new Error('No searchButton or searchInput!');
+                }
+                searchInput.focus();
+            } catch (e) {
+                console.error(logPrefix, e);
+            }
+        }
+
           console.log(logPrefix, 'before hotkeys');
 
           /** [R]epost */
@@ -269,6 +287,12 @@
           hotkeys('ctrl+alt+e', (e) => {
               e.preventDefault();
               clickReactionMindBlown();
+          });
+
+          /** [F]ind in chat */
+          hotkeys('ctrl+alt+f', (e) => {
+              e.preventDefault();
+              clickSearchInChatButton();
           });
 
           /** [Y]es: dialog confirmation (save or send) */
