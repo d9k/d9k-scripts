@@ -2,7 +2,7 @@
 
 Userscript for [web.telegram.org](https://web.telegram.org/) (`main.js`).
 
-It adds instant keyboard shortcuts and a command palette for the most frequent
+It adds keyboard shortcuts and a command palette for the most frequent
 message operations. Everything works **on the message under the mouse cursor**:
 the script simulates a right click on the hovered bubble and picks the item in
 Telegram's own context menu, so no message needs to be selected or clicked first.
@@ -76,13 +76,13 @@ Both are already inlined into `main.js` in its `DEPENDENCIES` section:
 The `win/` X11 scripts drive Firefox+Telegram through these hotkeys and
 the palette, using `xdotool` and `yad`:
 
-- [`win/firefox-telegram-run-command.sh`](../../../win/firefox-telegram-run-command.sh) — opens the palette and picks a command by name
-- [`win/firefox-telegram-message-*.sh`](../../../win/) — copy / copy link / open link / edit / select / repost / delete / safer delete at mouse cursor
-- [`win/firefox-telegram-move-to-*-at-mouse-cursor.sh`](../../../win/) — repost + delete the original ("move") into `/save/`, `/later/`, top
-- [`win/firefox-telegram-repost-to-*-at-mouse-cursor.sh`](../../../win/) — repost only (no delete), into `/2do/` or any chat
+- [`win/firefox-telegram-run-command.sh`](https://github.com/d9k/d9k-scripts/blob/master/win/firefox-telegram-run-command.sh) — opens the palette and picks a command by name
+- [`win/firefox-telegram-message-*.sh`](https://github.com/d9k/d9k-scripts/blob/master/win/) — copy / copy link / open link / edit / select / repost / delete / safer delete at mouse cursor
+- [`win/firefox-telegram-move-to-*-at-mouse-cursor.sh`](https://github.com/d9k/d9k-scripts/blob/master/win/) — repost + delete the original ("move") into `/save/`, `/later/`, top
+- [`win/firefox-telegram-repost-to-*-at-mouse-cursor.sh`](https://github.com/d9k/d9k-scripts/blob/master/win/) — repost only (no delete), into `/2do/` or any chat
 
 ## System commands menu
 
-The wrappers above are also listed in [`win/commands-menu`](../../../win/commands-menu)
+The wrappers above are also listed in [`win/commands-menu`](https://github.com/d9k/d9k-scripts/blob/master/win/commands-menu)
 (`rofi -dmenu`). It only shows the Telegram-related commands when the
 matching window class is focused: `Firefox-Telegram` for this userscript.
