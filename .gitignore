@@ -1,5 +1,7 @@
 node_modules/
 .idea/
+.roo
+.roo/
 package-lock.json
 *.deprecated
 *.bk
