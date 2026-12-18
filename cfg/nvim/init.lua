@@ -77,5 +77,4 @@ vim.g.clipboard = {
   cache_enabled = 1,
 }
 
-local vimrc = vim.fn.stdpath("config") .. "/vimrc.vim"
-vim.cmd.source(vimrc)
+
