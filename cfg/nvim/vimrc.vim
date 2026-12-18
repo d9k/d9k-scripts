@@ -32,6 +32,10 @@ nmap <M-C> :let @+ = expand("%:p")<CR>
 " Don't overwrite clipboard for "c ..." and "x" commands
 noremap c "_c
 noremap ci "_ci
+noremap ct "_ct
+noremap cf "_cf
+noremap cT "_cT
+noremap cF "_cF
 noremap x "_x
 
 "unmap <m-l>
