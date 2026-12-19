@@ -1,8 +1,8 @@
 #!/bin/bash
 
 if [[ -z "$1" ]]; then
-  NODE_OPTIONS="" code .
+  NODE_OPTIONS="" SHELL=~/scripts/ai-jail-shell code .
   exit
 fi
 
-NODE_OPTIONS="" code "$@"
+NODE_OPTIONS="" SHELL=~/scripts/ai-jail-shell code "$@"
