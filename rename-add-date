@@ -1,0 +1,46 @@
+#!/bin/bash
+
+SCRIPT_NAME="$(basename "$(test -L "$0" && readlink "$0" || echo "$0")")"
+
+function echoerr {
+  printf "%s\n" "$*" >&2;
+}
+
+function help_exit { EXIT_CODE="$1";
+  if [[ -z "$EXIT_CODE" ]]; then
+    EXIT_CODE=1
+  fi
+
+  echoerr "Usage: $SCRIPT_NAME FILE"
+  exit "$EXIT_CODE"
+}
+
+if [[ $# -ne 1 ]]; then
+  help_exit 100
+fi
+
+FILE_PATH="$1"
+
+if [[ ! -f "$FILE_PATH" ]]; then
+  echoerr "Error: file not found: $FILE_PATH"
+  exit 200
+fi
+
+TIMESTAMP="$(date +%Y-%m-%d_%H-%M-%S)"
+BASENAME="$(basename -- "$FILE_PATH")"
+EXTENSION="${BASENAME##*.}"
+
+if [[ "$BASENAME" == "$EXTENSION" ]]; then
+  NEW_BASENAME="${BASENAME}_${TIMESTAMP}"
+else
+  NEW_BASENAME="${BASENAME%.*}_${TIMESTAMP}.${EXTENSION}"
+fi
+
+NEW_PATH="$(dirname -- "$FILE_PATH")/${NEW_BASENAME}"
+
+if ! mv -- "$FILE_PATH" "$NEW_PATH"; then
+  echoerr "Error: failed to rename file"
+  exit 300
+fi
+
+echo "$NEW_PATH"
