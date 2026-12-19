@@ -117,6 +117,9 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
     "Firefox Telegram: MOVE to /shorts/ at mouse cursor" \
       "${SCRIPTS}/win/firefox-telegram-move-to-shorts-at-mouse-cursor.sh" \
    \
+    "Firefox Telegram: MOVE to /pr/ at mouse cursor" \
+      "${SCRIPTS}/win/firefox-telegram-move-to-chat-at-mouse-cursor.sh /pr/" \
+   \
     "Firefox Telegram: repost to /2share/ at mouse cursor" \
       "${SCRIPTS}/win/firefox-telegram-repost-to-chat-at-mouse-cursor.sh /2share/" \
    \

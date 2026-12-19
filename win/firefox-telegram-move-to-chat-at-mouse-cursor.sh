@@ -31,7 +31,10 @@ sleep 0.5
 
 $SCRIPT_DIR/input-fill-with-clipboard-paste.sh "$CHAT_NAME"
 
-sleep 0.2
+
+# Was not in time on 0.2s sometimes
+# sleep 0.2
+sleep 0.3
 xdotool key Return
 
 # The userscript searches the chat, clicks the row and presses Enter to send the message

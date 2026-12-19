@@ -32,7 +32,9 @@ sleep 0.5
 $SCRIPT_DIR/input-fill-with-clipboard-paste.sh "$CHAT_NAME"
 
 # Confirm pasted target chat name with pressing Return key
-sleep 0.2
+# Was not in time on 0.2s sometimes
+# sleep 0.2
+sleep 0.3
 xdotool key Return
 
 sleep 4.5
