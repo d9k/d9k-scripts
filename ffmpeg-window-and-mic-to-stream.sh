@@ -3,7 +3,7 @@
 WINDOW_ID="$1"
 STREAM_OUTPUT='udp://127.0.0.1:2000'
 MICROPHONE="default"
-QUEUE_SIZE=128
+QUEUE_SIZE=32
 MIC_SAMPLING_RATE_HZ=48000
 
 # TODO Slow and broken! Better configure mic stream audio manual delay
@@ -40,22 +40,24 @@ set -x
   # -copyts \
 
 /bin/ffmpeg \
-  -re \
   -f x11grab \
   -thread_queue_size $QUEUE_SIZE \
-  -framerate 30 \
+  -framerate 20 \
   -window_id "$WINDOW_ID" \
   -i :0.0 \
   -f pulse \
+  -fragment_size 1024 \
   -thread_queue_size $QUEUE_SIZE \
   -i "$MICROPHONE" \
-  -f dshow \
   -vcodec libx264 \
   -pix_fmt yuv420p \
   -tune zerolatency \
   -preset ultrafast \
-  -f mpegts \
+  -c:a aac \
+  -b:a 128k \
+  -aac_coder twoloop \
   -ar "$MIC_SAMPLING_RATE_HZ" \
+  -f mpegts \
   "$STREAM_OUTPUT"
 #  -f rtsp \
 #  -rtsp_transport tcp \

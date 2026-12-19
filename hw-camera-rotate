@@ -4,7 +4,7 @@ u+x
 
 sudo modprobe -r v4l2loopback
 
-# sleep 1
+sleep 1
 
 sudo modprobe v4l2loopback exclusive_caps=1 max_buffers=2
 

@@ -25,17 +25,19 @@ set -x
   # -crf 28 \ 
   # -re \ # DeepSeek: Флаг -re заставляет ffmpeg читать вход в реальном времени. Но x11grab и так захватывает в реальном времени! В сочетании с -re ffmpeg искусственно тормозит захват, и всё упирается в 1x speed. Для live-захвата окна -re не нужен, его надо убрать.
   # -f dshow \
+  # -qp 0 -g 12 -keyint_min 4 \ картинка "рассыпается", нет key frame
 ffmpeg \
   -f x11grab \
-  -framerate 30 \
+  -framerate 28 \
   -window_id "$WINDOW_ID" \
   -i :0.0 \
   -vcodec libx264 \
-  -pix_fmt yuv420p \
-  -tune zerolatency \
   -preset ultrafast \
+  -tune zerolatency \
+  -pix_fmt yuv420p \
   -f mpegts \
   "$STREAM_OUTPUT"
+# -sc_threshold 0 
 #  -f rtsp \
 #  -rtsp_transport tcp \
 #  rtsp://localhost:8888/live.sdp
