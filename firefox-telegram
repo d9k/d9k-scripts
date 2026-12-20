@@ -1,6 +1,9 @@
 #!/bin/bash
 
-PAGE="https://web.telegram.org/"
+# PAGE="https://web.telegram.org/"
+
+# /2do/week chat
+PAGE="https://web.telegram.org/k/#-1972782068"
 DATA_DIR="$HOME/temp/firefox-profile-telegram"
 ICON_SRC_ABS_PATH="/home/d9k/soft/_icons/telegram_logo_icon_168692.png"
 ICON_SMALL_ABS_PATH="/tmp/firefox-telegram-icon-128.png"
