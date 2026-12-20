@@ -2,6 +2,7 @@ node_modules/
 .idea/
 .roo
 .roo/
+.ai-jail
 package-lock.json
 *.deprecated
 *.bk
