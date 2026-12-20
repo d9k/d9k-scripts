@@ -409,7 +409,6 @@
   "workbench.editor.empty.hint": "hidden",
 
   // Respect respect keyboard remap with `xmodmap` https://github.com/microsoft/vscode/issues/32037
-  //
   "keyboard.dispatch": "keyCode",
 
   "terminal.integrated.shellIntegration.enabled": true,
@@ -460,7 +459,6 @@
 
   // # AI
   "chat.disableAIFeatures": true,
-  "zoo-code.debug": false,
   "zoo-code.allowedCommands": [
     "git log",
     "git diff",
@@ -472,33 +470,57 @@
     "cat \"$HOME/tx/d9k-docs/resume.txt\"",
     "npx tsc --noEmit 2>&1",
     "url-markdown",
-    "ls"
+    "ls",
+    "git status --porcelain",
+    "./test/test-rename-add-date/test-rename-add-date.sh",
+    "ps"
   ],
   "zoo-code.deniedCommands": [],
+  // "terminal.integrated.defaultProfile.linux": "ai-jail",
+  // "terminal.integrated.defaultProfile.linux": "bash",
+  // "editor.mouseWheelZoom": true,
+  "zoo-code.debug": true,
+  // "terminal.integrated.automationProfile.linux": {
+  //   "path": "ai-jail",
+  //   "args": ["--exec", "bash"]
+  // }
 
-  "roo-cline.debug": false,
-  "roo-cline.allowedCommands": [
-    "git log",
-    "git show",
-    "grep",
-    "git status",
-    "git --no-pager diff",
-    "git add",
-    "git status --porcelain",
-    "markdown-headers.sh -n",
-    "head",
-    "markdown-header-from-youtube --proxy=\"socks5://127.0.0.1:1080\" ",
-    "wc",
-    "url-metadata",
-    "tail",
-    "echo",
-    "git --no-pager log",
-    "grep-files-names -l ",
-    "web-to-markdown",
-    "markdown-from-hh-vacancy.sh",
-    "markdown-header-from-youtube"
-  ],
-  "roo-cline.deniedCommands": [],
+  // # Formatting
+  "[javascript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "diffEditor.ignoreTrimWhitespace": false,
+  //"window.openWithoutArgumentsInNewWindow": "off",
+  "terminal.integrated.profiles.linux": {
+    "bash": {
+      "path": "bash",
+      "icon": "terminal-bash"
+    },
+    "zsh": {
+      "path": "zsh"
+    },
+    "fish": {
+      "path": "fish"
+    },
+    "tmux": {
+      "path": "tmux",
+      "icon": "terminal-tmux"
+    },
+    "pwsh": {
+      "path": "pwsh",
+      "icon": "terminal-powershell"
+    },
+    // "ai-jail": {
+    //   "path": "/usr/bin/ai-jail",
+    //   "args": [
+    //     "bash"
+    //   ]
+    // }
+  },
+
 
   // # VSCodeVim
   "vim.leader": "<Space>",
@@ -767,12 +789,4 @@
       "commands": ["editor.action.outdentLines"]
     }
   ],
-  "[javascript]": {
-    "editor.defaultFormatter": "vscode.typescript-language-features"
-  },
-  "[typescript]": {
-    "editor.defaultFormatter": "vscode.typescript-language-features"
-  },
-  "diffEditor.ignoreTrimWhitespace": false,
-  //"window.openWithoutArgumentsInNewWindow": "off",
 }
