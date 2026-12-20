@@ -15,6 +15,12 @@ if [ -t 0 ] || [ -t 1 ]; then
         VSCODE_RC="$(cd "$(dirname "$0")" && pwd)/ai-jail-shell.rcfile"
 
         # Common ai-jail arguments/env
+        # 
+        # dcg is Destructive Commands Guard 
+        # (https://github.com/Dicklesworthstone/destructive_command_guard)
+        # for Zoo-Code agentic VSCode plugin
+        # (https://github.com/Zoo-Code-Org/Zoo-Code#what-zoo-code-has-added-since-roo-code):
+        # Setting -> Auto-Approve -> [v] Enable destructive command guard
         COMMON_ARGS=(
           --exec
           --terminal-passthrough
