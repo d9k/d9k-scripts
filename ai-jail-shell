@@ -11,28 +11,37 @@ unset VSCODE_SHELL_INTEGRATION
 
 if [ -t 0 ] || [ -t 1 ]; then
     if [ -n "$VSCODE_SCRIPT" ] && [ -f "$VSCODE_SCRIPT" ]; then
+        # Wrapper rcfile: sources ~/.aliases (if present) then the VS Code script
+        VSCODE_RC="$(cd "$(dirname "$0")" && pwd)/ai-jail-shell.rcfile"
+
         # Common ai-jail arguments/env
         COMMON_ARGS=(
           --exec
           --terminal-passthrough
           --map "$VSCODE_DIR"
+          --map "$HOME/.local/bin/dcg"
+          --map "$HOME/.bashrc"
+          --map "$HOME/.aliases"
+          --map "$HOME/temp/ai-agent-visible"
+          --map "$VSCODE_RC"
           --env VSCODE_INJECTION=1
           --env TERM_PROGRAM=vscode
           --env "TERM_PROGRAM_VERSION=$TERM_PROGRAM_VERSION"
           --env "VSCODE_NONCE=$VSCODE_NONCE"
           --env "VSCODE_STABLE=$VSCODE_STABLE"
+          --env "VSCODE_SCRIPT=$VSCODE_SCRIPT"
         )
 
         if [ $# -eq 0 ]; then
-            # Interactive terminal: run the VS Code script itself as --rcfile,
-            # it will load ~/.bashrc when VSCODE_INJECTION=1
+            # Interactive terminal: run wrapper rcfile, which sources ~/.aliases
+            # and then the VS Code script; the script loads ~/.bashrc when VSCODE_INJECTION=1
             exec ai-jail "${COMMON_ARGS[@]}" \
               --env "VSCODE_SHELL_LOGIN=$VSCODE_SHELL_LOGIN" \
-              /bin/bash --rcfile "$VSCODE_SCRIPT" -i
+              /bin/bash --rcfile "$VSCODE_RC" -i
         else
             # If arguments are passed (e.g., -c "command")
             exec ai-jail "${COMMON_ARGS[@]}" \
-              --env "BASH_ENV=$VSCODE_SCRIPT" \
+              --env "BASH_ENV=$VSCODE_RC" \
               /bin/bash "$@"
         fi
     else

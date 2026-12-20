@@ -1,0 +1,6 @@
+#!/bin/bash
+# Wrapper rcfile for ai-jail-shell: sources ~/.aliases (if present),
+# then the VS Code shell integration script pointed by $VSCODE_SCRIPT.
+
+[ -f "$HOME/.aliases" ] && . "$HOME/.aliases"
+[ -n "$VSCODE_SCRIPT" ] && [ -f "$VSCODE_SCRIPT" ] && . "$VSCODE_SCRIPT"
