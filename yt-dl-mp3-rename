@@ -9,7 +9,7 @@
 #
 
 if [ "$#" -lt 2 ]; then
-  echo "Usage: youtube-dl-mp3-rename URL OUT_NAME"
+  echo "Usage: yt-dl-mp3-rename URL OUT_NAME"
   exit
 fi
 

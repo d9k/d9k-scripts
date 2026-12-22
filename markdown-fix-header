@@ -118,7 +118,7 @@ PROCESSOR_ARGS=()
 
 # Choose processor based on URL
 if echo "$URL" | grep -qE 'youtu\.be|youtube\.com'; then
-  PROCESSOR="markdown-header-from-youtube"
+  PROCESSOR="markdown-header-from-yt"
   if [[ -n "$YT_PROXY_PORT" ]]; then
     PROCESSOR_ARGS=(--proxy "socks5://127.0.0.1:$YT_PROXY_PORT")
   fi

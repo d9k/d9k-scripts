@@ -72,7 +72,7 @@ if [ -n "$YTDLP_COOKIES_FILE" ]; then
 fi
 YOUTUBE_DL_METADATA_ARGS+=("$VIDEO_URL")
 
-DL_METADATA_OUTPUT=$("$SCRIPT_DIR/youtube-dl-metadata" "${YOUTUBE_DL_METADATA_ARGS[@]}")
+DL_METADATA_OUTPUT=$("$SCRIPT_DIR/yt-dl-metadata" "${YOUTUBE_DL_METADATA_ARGS[@]}")
 
 METADATA_FILE_NAME_LINE=$(echo -e "$DL_METADATA_OUTPUT" | grep --fixed-strings "Writing video metadata as JSON to")
 
