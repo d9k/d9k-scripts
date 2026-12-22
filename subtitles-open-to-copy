@@ -1,0 +1,48 @@
+#!/bin/bash
+
+SCRIPT_NAME="$(basename "$(test -L "$0" && readlink "$0" || echo "$0")")"
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+
+SRT_2_TXT_URL="https://github.com/chrisdoc/srt2txt"
+
+function echoerr {
+  printf "%s\n" "$*" >&2;
+}
+
+function help_exit { EXIT_CODE="$1";
+  if [[ -z "$EXIT_CODE" ]]; then
+    EXIT_CODE=1
+  fi
+
+  echoerr "Usage: $SCRIPT_NAME SRT_PATH"
+  exit $EXIT_CODE
+}
+
+SRT_PATH="$1"
+
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+  help_exit 0
+fi
+
+if [[ -z "$SRT_PATH" ]]; then
+  help_exit 100
+fi
+
+if [[ ! -f "$SRT_PATH" ]]; then
+  echoerr "Error: input file not found: $SRT_PATH"
+  exit 150
+fi
+
+if ! command -v srt2txt >/dev/null 2>&1; then
+  echoerr "Error: srt2txt not found"
+  echoerr "Link: $SRT_2_TXT_URL"
+  echoerr "Suggested: cargo install srt2txt"
+  exit 200
+fi
+
+EDITOR_PATH="${EDITOR:-nvim}"
+
+OUTPUT_PATH="$(mktemp "${TMPDIR:-/tmp}/srt2txt-XXXXXXXX.txt")"
+
+srt2txt "$SRT_PATH" --join-sentences --stdout > "$OUTPUT_PATH"
+"$EDITOR_PATH" "$OUTPUT_PATH"
