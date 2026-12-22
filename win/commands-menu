@@ -99,6 +99,9 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
     "Firefox Telegram: switch to /templates/" \
       "${SCRIPTS}/win/firefox-telegram-switch-to-chat.sh /templates/" \
    \
+    "Firefox Telegram: switch to /2add/" \
+      "${SCRIPTS}/win/firefox-telegram-switch-to-chat.sh /2add/" \
+   \
     "Firefox Telegram: MOVE to top at mouse cursor as text" \
       "${SCRIPTS}/win/firefox-telegram-move-to-top-at-mouse-cursor.sh" \
    \
