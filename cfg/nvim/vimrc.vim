@@ -105,6 +105,10 @@ noremap k j
 noremap K J
 noremap J kJ
 
-"Next/previous heading
+" Next/previous heading
 map <M-f> /^#<CR>
 map <M-r> ?^#<CR>
+
+" Next/previous tab
+noremap <M-k> :bnext<CR>
+noremap <M-j> :bprevious<CR> 
