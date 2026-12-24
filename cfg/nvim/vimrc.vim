@@ -98,7 +98,7 @@ noremap <A-n> {
 noremap } }}{j
 noremap { {{j
 
-" vertical inverce: k <-> j
+" vertical inverse: k <-> j
 noremap j k
 noremap k j
 
@@ -106,5 +106,5 @@ noremap K J
 noremap J kJ
 
 "Next/previous heading
-map <M-k> /^#<CR>
-map <M-j> ?^#<CR>
+map <M-f> /^#<CR>
+map <M-r> ?^#<CR>
