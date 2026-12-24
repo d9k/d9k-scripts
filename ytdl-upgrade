@@ -1,0 +1,5 @@
+#!/bin/bash
+yt-dlp --version
+(set -x; sudo yt-dlp -U)
+yt-dlp --version
+
