@@ -17,7 +17,7 @@ fi
 URL="$1"
 OUT_NAME="$2"
 
-youtube-dl \
+youtube-dl-fixed \
   --format bestaudio \
   --audio-quality 0 \
   --extract-audio \

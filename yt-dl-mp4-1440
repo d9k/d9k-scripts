@@ -1,6 +1,6 @@
 #!/bin/bash
 
-youtube-dl \
+youtube-dl-fixed \
   --no-playlist \
   -f 'bestvideo[ext=mp4][container=mp4_dash][height<=1440]+bestaudio[ext=m4a]/bestvideo+bestaudio' \
   --merge-output-format mp4 \

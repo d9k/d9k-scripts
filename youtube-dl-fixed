@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# EXE=$(which youtube-dl)
+EXE=$(which yt-dlp)
+
+python3.11 $EXE "$@"

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-youtube-dl \
+youtube-dl-fixed \
   --no-playlist \
   --skip-download \
   --write-info-json \

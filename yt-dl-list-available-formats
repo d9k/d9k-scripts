@@ -10,6 +10,6 @@
 
 # --format bestaudio \
 
-youtube-dl \
+youtube-dl-fixed \
   -F \
   "$@"

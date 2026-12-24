@@ -16,7 +16,7 @@
 
 set -x
 
-youtube-dl \
+youtube-dl-fixed \
   --format bestaudio \
   --audio-quality 0 \
   --extract-audio \
