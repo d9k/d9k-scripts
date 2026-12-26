@@ -4,6 +4,7 @@ SCRIPT_NAME="$(basename "$(test -L "$0" && readlink "$0" || echo "$0")")"
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 
 SRT_2_TXT_URL="https://github.com/chrisdoc/srt2txt"
+TEMP_DIR="${TMPDIR:-/tmp}/srt2txt"
 
 function echoerr {
   printf "%s\n" "$*" >&2;
@@ -14,22 +15,22 @@ function help_exit { EXIT_CODE="$1";
     EXIT_CODE=1
   fi
 
-  echoerr "Usage: $SCRIPT_NAME SRT_PATH"
+  echoerr "Usage: $SCRIPT_NAME SUBTITLES_PATH"
   exit $EXIT_CODE
 }
 
-SRT_PATH="$1"
+INPUT_PATH="$1"
 
 if [[ "$1" == "-h" || "$1" == "--help" ]]; then
   help_exit 0
 fi
 
-if [[ -z "$SRT_PATH" ]]; then
+if [[ -z "$INPUT_PATH" ]]; then
   help_exit 100
 fi
 
-if [[ ! -f "$SRT_PATH" ]]; then
-  echoerr "Error: input file not found: $SRT_PATH"
+if [[ ! -f "$INPUT_PATH" ]]; then
+  echoerr "Error: input file not found: $INPUT_PATH"
   exit 150
 fi
 
@@ -40,9 +41,22 @@ if ! command -v srt2txt >/dev/null 2>&1; then
   exit 200
 fi
 
+mkdir -p "$TEMP_DIR"
+
+DATETIME="$(date +%Y%m%d-%H%M%S)"
+
 EDITOR_PATH="${EDITOR:-nvim}"
 
-OUTPUT_PATH="$(mktemp "${TMPDIR:-/tmp}/srt2txt-XXXXXXXX.txt")"
+if [[ "$INPUT_PATH" != *.srt ]]; then
+  INPUT_COPY_PATH="$TEMP_DIR/in-${DATETIME}-${RANDOM}.srt"
 
-srt2txt "$SRT_PATH" --join-sentences --stdout > "$OUTPUT_PATH"
-"$EDITOR_PATH" "$OUTPUT_PATH"
+  ( set -x; cp -- "$INPUT_PATH" "$INPUT_COPY_PATH" )
+
+  INPUT_PATH="$INPUT_COPY_PATH"
+fi
+
+TEMP_OUTPUT_PATH="$TEMP_DIR/out-${DATETIME}-${RANDOM}"
+
+( set -x; srt2txt "$INPUT_PATH" --join-sentences --stdout > "$TEMP_OUTPUT_PATH" )
+
+"$EDITOR_PATH" "$TEMP_OUTPUT_PATH"
