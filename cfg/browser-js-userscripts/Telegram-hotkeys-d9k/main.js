@@ -2,7 +2,7 @@
 //
 // @name         Telegram hotkeys d9k
 // @namespace    http://tampermonkey.net/
-// @version      2026-12-17
+// @version      2026-12-26
 // @description  Adds keyboard shortcuts and a command palette for the most frequent message operations.
 // @author       You
 // @match        *://web.telegram.org/*
@@ -471,7 +471,7 @@
               // The chat may already be visible in the chat list: no search needed then
               var chatRow = getChatRow(document.querySelector('.chatlist-top'), chatName);
               if (!chatRow) {
-                  var searchInput = document.querySelector('.main-search-sidebar-header input[aria-label="Search"]');
+                  var searchInput = document.querySelector('.tabs-tab .main-search-row input[aria-label="Search"]');
                   if (!searchInput) {
                       throw new Error('No chat list search input!');
                   }
