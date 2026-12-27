@@ -1,6 +1,6 @@
 #!/bin/bash
 
-youtube-dl-fixed -F $@
+yt-dl-fixed -F $@
 
 cat << ENDMESSAGE
 
