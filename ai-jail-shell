@@ -30,6 +30,7 @@ if [ -t 0 ] || [ -t 1 ]; then
           --map "$HOME/.aliases"
           --map "$VSCODE_RC"
           --rw-map "$HOME/temp/ai-agent-visible"
+          --rw-map "$HOME/ai-agent-visible"
           --env VSCODE_INJECTION=1
           --env TERM_PROGRAM=vscode
           --env "TERM_PROGRAM_VERSION=$TERM_PROGRAM_VERSION"
