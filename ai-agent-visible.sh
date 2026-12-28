@@ -64,14 +64,10 @@ SRC_ABS_PATH="$(realpath "$SRC_PATH")"
 SRC_BASENAME="$(basename "$SRC_ABS_PATH")"
 
 DEST_ABS_PATH="$AI_AGENT_VISIBLE_PATH"
-if [[ -z "$DEST_SUBPATH" ]]; then
-  DEST_ABS_PATH="$DEST_ABS_PATH/$SRC_BASENAME"
-else
+if [[ -n "$DEST_SUBPATH" ]]; then
   DEST_ABS_PATH="$DEST_ABS_PATH/$DEST_SUBPATH"
 fi
-# if [[ -d "$SRC_ABS_PATH" ]]; then
 DEST_ABS_PATH="$DEST_ABS_PATH/$SRC_BASENAME"
-# fi
 
 mkdir -p "$(dirname "$DEST_ABS_PATH")"
 
