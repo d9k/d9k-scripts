@@ -50,7 +50,7 @@ if [ -t 0 ] || [ -t 1 ]; then
         COMMON_ARGS=(
           --exec
           --terminal-passthrough
-          --mask "$PWD/.ai-jail-shell-args"
+          --mask "$CONFIG_FILE"
           --map "$VSCODE_DIR"
           --map "$HOME/.local/bin/dcg"
           --map "$HOME/.bashrc"
