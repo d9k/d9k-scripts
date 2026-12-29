@@ -1,4 +1,5 @@
 #!/usr/bin/env gorun
+// gorun required: `go install github.com/erning/gorun@latest`
 
 package main
 
