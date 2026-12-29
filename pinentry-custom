@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+# Usage:
+# ~/.gnupg/gpg-agent.conf:
+# pinentry-program /path/to/pinentry-custom
+
+# Can't rename variables: other won't work
+case "$PINENTRY_USER_DATA" in
+  cli) exec /usr/bin/pinentry-curses "$@" ;;
+  gui) exec /usr/bin/pinentry-gnome3 "$@" ;;
+  *)   exec /usr/bin/pinentry-curses "$@" ;; 
+esac
