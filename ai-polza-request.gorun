@@ -20,7 +20,8 @@ const debugLogDir = "/tmp/ai-polza-request"
 const apiURL = "https://polza.ai/api/v1/chat/completions"
 const passKeyPath = "services/polza.ai-key"
 // const aiModel = "thinkingmachines/inkling-2-mini@reasoning_effort=low&provider=primeintellect/flex"
-const aiModel = "thinkingmachines/inkling-2-mini"
+// const aiModel = "thinkingmachines/inkling-2-mini"
+const aiModel = "qwen/qwen4-35b-a3b"
 
 const helpText = `Usage: echo <question> | ai-polza-request.gorun
 
@@ -71,7 +72,8 @@ func main() {
 		if err := os.MkdirAll(debugLogDir, 0700); err != nil {
 			panic(err)
 		}
-		datetime := time.Now().Format("2006-01-02_15-04-05")
+		startTime := time.Now()
+		datetime := startTime.Format("2006-01-02_15-04-05")
 		logPath := filepath.Join(debugLogDir, datetime+".debug.log")
 		f, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
 		if err != nil {
@@ -79,7 +81,7 @@ func main() {
 		}
 		debugFile = f
 		defer debugFile.Close()
-		if _, err := fmt.Fprintf(debugFile, "=== URL ===\n%s\n", apiURL); err != nil {
+		if _, err := fmt.Fprintf(debugFile, "=== Started At ===\n%s\n\n=== URL ===\n%s\n", startTime.Format(time.RFC3339Nano), apiURL); err != nil {
 			panic(err)
 		}
 		if _, err := fmt.Fprintf(debugFile, "\n=== PATH ===\n%s\n", os.Getenv("PATH")); err != nil {
@@ -108,7 +110,8 @@ func main() {
 		},
 	}
 	if !reasoning {
-		reqBody["reasoning"] = map[string]interface{}{"enabled": false}
+		// reqBody["reasoning"] = map[string]interface{}{"enabled": false}
+		reqBody["reasoning"] = map[string]interface{}{"effort": "none"}
 	}
 	body, _ := json.Marshal(reqBody)
 
@@ -126,14 +129,37 @@ func main() {
 	req.Header.Set("Authorization", "Bearer "+key)
 
 	client := &http.Client{Timeout: 5 * time.Minute}
+	reqStart := time.Now()
 	resp, err := client.Do(req)
 	if err != nil {
 		panic(err)
 	}
+	respStart := time.Now()
 	defer resp.Body.Close()
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
 		panic(err)
+	}
+	reqEnd := time.Now()
+	if debugFile != nil {
+		// Extract timing-related fields from the response (if present).
+		var timingRaw map[string]interface{}
+		_ = json.Unmarshal(data, &timingRaw)
+		var timingFields []string
+		for _, key := range []string{"usage", "timings", "stats", "meta", "metrics"} {
+			if v, ok := timingRaw[key]; ok {
+				if b, err := json.MarshalIndent(v, "", "  "); err == nil {
+					timingFields = append(timingFields, key+": "+string(b))
+				}
+			}
+		}
+		fmt.Fprintf(debugFile, "\n=== Timing ===\nRequest started:  %s\nResponse started: %s (after %s)\nResponse ended:  %s (total %s)\n",
+			reqStart.Format(time.RFC3339Nano),
+			respStart.Format(time.RFC3339Nano), time.Since(reqStart),
+			reqEnd.Format(time.RFC3339Nano), time.Since(reqStart))
+		for _, tf := range timingFields {
+			fmt.Fprintf(debugFile, "\n=== %s ===\n", tf)
+		}
 	}
 
 	if resp.StatusCode/100 != 2 {
