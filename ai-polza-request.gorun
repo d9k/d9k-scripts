@@ -19,13 +19,14 @@ const debugLogDir = "/tmp/ai-polza-request"
 
 const apiURL = "https://polza.ai/api/v1/chat/completions"
 const passKeyPath = "services/polza.ai-key"
-const aiModel = "thinkingmachines/inkling-2-mini@reasoning_effort=low&provider=primeintellect/flex"
+// const aiModel = "thinkingmachines/inkling-2-mini@reasoning_effort=low&provider=primeintellect/flex"
+const aiModel = "thinkingmachines/inkling-2-mini"
 
 const helpText = `Usage: echo <question> | ai-polza-request.gorun
 
 Reads a question from stdin and sends it to the polza.ai chat completions API.
 The API key is read from pass (services/polza.ai-key by default).
-Uses the custom pinentry-custom script with PINENTRY_USER_DATA=gui.
+GUI pinentry or pinentry-custom (https://github.com/d9k/d9k-scripts/blob/master/pinentry-custom) required: script passes PINENTRY_USER_DATA=gui.
 
 Options:
   --help, -h    Show this help and exit
