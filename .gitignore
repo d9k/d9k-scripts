@@ -3,6 +3,7 @@ node_modules/
 .roo
 .roo/
 .ai-jail
+.ai-jail-shell-args
 package-lock.json
 *.deprecated
 *.bk

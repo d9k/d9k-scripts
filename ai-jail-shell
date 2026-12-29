@@ -2,7 +2,7 @@
 
 # See https://github.com/akitaonrails/ai-jail
 # Run it like this:
-# SHELL=~/scripts/ai-jail-shell code 
+# SHELL=~/scripts/ai-jail-shell code
 
 # Find the VS Code shell integration script for bash
 VSCODE_SCRIPT=$(code --locate-shell-integration-path bash 2>/dev/null)
@@ -10,6 +10,24 @@ VSCODE_DIR=$(dirname "$VSCODE_SCRIPT")
 
 # Must unset it, otherwise the VS Code script will return immediately
 unset VSCODE_SHELL_INTEGRATION
+
+# Extra ai-jail arguments from "$PWD/.ai-jail-shell-args" (one arg(s) per line,
+# blank lines and lines starting with # are ignored; the line is evaluated by bash,
+# so quotes and variable expansions like $PWD are honored)
+CONFIG_FILE_ARGS=()
+CONFIG_FILE="$PWD/.ai-jail-shell-args"
+if [ -f "$CONFIG_FILE" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        [[ -z "$line" || "$line" == \#* ]] && continue
+        # shellcheck disable=SC2086
+        eval "CONFIG_FILE_ARGS+=( $line )"
+    done < "$CONFIG_FILE"
+    if [ ${#CONFIG_FILE_ARGS[@]} -gt 0 ]; then
+        echo "ai-jail-shell: Warning: using ${#CONFIG_FILE_ARGS[@]} extra arg(s) from $CONFIG_FILE:" >&2
+        printf '  %s\n' "${CONFIG_FILE_ARGS[@]}" >&2
+    fi
+fi
 
 # Interactive terminal? (stdin or stdout is a TTY) -> run VS Code-specific path
 if [ -t 0 ] || [ -t 1 ]; then
@@ -27,6 +45,7 @@ if [ -t 0 ] || [ -t 1 ]; then
         COMMON_ARGS=(
           --exec
           --terminal-passthrough
+          --mask "$PWD/.ai-jail-shell-args"
           --map "$VSCODE_DIR"
           --map "$HOME/.local/bin/dcg"
           --map "$HOME/.bashrc"
@@ -34,16 +53,28 @@ if [ -t 0 ] || [ -t 1 ]; then
           --map "$VSCODE_RC"
           --rw-map "$HOME/temp/ai-agent-visible"
           --rw-map "$HOME/ai-agent-visible"
-          --map "$HOME/go"
           --map "$HOME/.g"
-          --rw-map "$HOME/go/pkg/mod/cache"
           --env VSCODE_INJECTION=1
           --env TERM_PROGRAM=vscode
           --env "TERM_PROGRAM_VERSION=$TERM_PROGRAM_VERSION"
           --env "VSCODE_NONCE=$VSCODE_NONCE"
           --env "VSCODE_STABLE=$VSCODE_STABLE"
           --env "VSCODE_SCRIPT=$VSCODE_SCRIPT"
+          "${CONFIG_FILE_ARGS[@]}"
         )
+
+        # TODO check Golang
+        #   --rw-map "$HOME/go/pkg/mod/cache"
+        #   --map "$HOME/go"
+        # was causing a warning:
+        # > ignoring rw-map that overlaps a read-only map destination
+        #
+        # NOTE from /usr/share/doc/ai-jail/README.md:
+        # ...Other ecosystems get a jail-owned cache at their default path when the
+        # tool's home dir exists on the host: `~/.cache` (pip, go build cache, yarn,
+        # deno, coursier, crystal, zig, composer), `~/go/pkg/mod`, `~/.npm`,
+        # `~/.m2/repository`, `~/.gradle/caches`, `~/.bun/install/cache`, and
+        # `~/.local/share/pnpm/store`.
 
         if [ $# -eq 0 ]; then
             # Interactive terminal: run wrapper rcfile, which sources ~/.aliases
@@ -58,8 +89,8 @@ if [ -t 0 ] || [ -t 1 ]; then
               /bin/bash "$@"
         fi
     else
-        exec ai-jail --exec --terminal-passthrough /bin/bash "$@"
+        exec ai-jail --exec --terminal-passthrough "${CONFIG_FILE_ARGS[@]}" /bin/bash "$@"
     fi
 else
-    exec ai-jail --exec /bin/bash "$@"
+    exec ai-jail --exec "${CONFIG_FILE_ARGS[@]}" /bin/bash "$@"
 fi
