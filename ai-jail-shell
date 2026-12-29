@@ -1,6 +1,8 @@
 #!/bin/bash
 
 # See https://github.com/akitaonrails/ai-jail
+# Run it like this:
+# SHELL=~/scripts/ai-jail-shell code 
 
 # Find the VS Code shell integration script for bash
 VSCODE_SCRIPT=$(code --locate-shell-integration-path bash 2>/dev/null)
