@@ -30,10 +30,12 @@ Uses the custom pinentry-custom script with PINENTRY_USER_DATA=gui.
 Options:
   --help, -h    Show this help and exit
   --debug       Log request and response (full JSON) to /tmp/ai-polza-request/<datetime>.debug.log
+  --reasoning   Do not disable reasoning (by default reasoning.enabled is set to false)
 `
 
 func main() {
 	debug := false
+	reasoning := false
 	for _, arg := range os.Args[1:] {
 		if arg == "--help" || arg == "-h" {
 			fmt.Fprintln(os.Stderr, helpText)
@@ -41,6 +43,9 @@ func main() {
 		}
 		if arg == "--debug" {
 			debug = true
+		}
+		if arg == "--reasoning" {
+			reasoning = true
 		}
 	}
 
@@ -97,6 +102,9 @@ func main() {
 		"messages": []map[string]string{
 			{"role": "user", "content": string(q)},
 		},
+	}
+	if !reasoning {
+		reqBody["reasoning"] = map[string]interface{}{"enabled": false}
 	}
 	body, _ := json.Marshal(reqBody)
 
