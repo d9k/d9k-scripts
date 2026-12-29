@@ -9,6 +9,7 @@ VSCODE_DIR=$(dirname "$VSCODE_SCRIPT")
 # Must unset it, otherwise the VS Code script will return immediately
 unset VSCODE_SHELL_INTEGRATION
 
+# Interactive terminal? (stdin or stdout is a TTY) -> run VS Code-specific path
 if [ -t 0 ] || [ -t 1 ]; then
     if [ -n "$VSCODE_SCRIPT" ] && [ -f "$VSCODE_SCRIPT" ]; then
         # Wrapper rcfile: sources ~/.aliases (if present) then the VS Code script
@@ -31,6 +32,9 @@ if [ -t 0 ] || [ -t 1 ]; then
           --map "$VSCODE_RC"
           --rw-map "$HOME/temp/ai-agent-visible"
           --rw-map "$HOME/ai-agent-visible"
+          --map "$HOME/go"
+          --map "$HOME/.g"
+          --rw-map "$HOME/go/pkg/mod/cache"
           --env VSCODE_INJECTION=1
           --env TERM_PROGRAM=vscode
           --env "TERM_PROGRAM_VERSION=$TERM_PROGRAM_VERSION"
