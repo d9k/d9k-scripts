@@ -1,0 +1,112 @@
+#!/usr/bin/env gorun
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"strings"
+)
+
+const apiURL = "https://polza.ai/api/v1/chat/completions"
+const passKeyPath = "services/polza.ai-key"
+const aiModel = "thinkingmachines/inkling-2-mini@reasoning_effort=low&provider=primeintellect/flex"
+
+const helpText = `Usage: echo <question> | ai-polza-request.gorun
+
+Reads a question from stdin and sends it to the polza.ai chat completions API.
+The API key is read from pass (services/polza.ai-key by default).
+Uses the custom pinentry-custom script with PINENTRY_USER_DATA=gui.
+
+Options:
+  --help, -h    Show this help and exit
+`
+
+func main() {
+	for _, arg := range os.Args[1:] {
+		if arg == "--help" || arg == "-h" {
+			fmt.Fprintln(os.Stderr, helpText)
+			os.Exit(0)
+		}
+	}
+
+	// If stdin is a TTY, the question wasn't piped — show help and exit.
+	if st, err := os.Stdin.Stat(); err == nil && (st.Mode()&os.ModeCharDevice) != 0 {
+		fmt.Fprintln(os.Stderr, helpText)
+		os.Exit(2)
+	}
+
+	q, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		panic(err)
+	}
+	q = bytes.TrimSpace(q)
+	if len(q) == 0 {
+		fmt.Fprintln(os.Stderr, helpText)
+		os.Exit(2)
+	}
+
+	cmd := exec.Command("pass", passKeyPath)
+	cmd.Stdin = os.Stdin
+	cmd.Stderr = os.Stderr
+	cmd.Env = append(os.Environ(), "PINENTRY_USER_DATA=gui")
+	if os.Getenv("GPG_TTY") == "" {
+		cmd.Env = append(cmd.Env, "GPG_TTY=/dev/tty")
+	}
+	var keyOut bytes.Buffer
+	cmd.Stdout = &keyOut
+	if err := cmd.Run(); err != nil {
+		panic(fmt.Sprintf("cannot read %s: %v", passKeyPath, err))
+	}
+	key := strings.TrimSpace(keyOut.String())
+
+	reqBody := map[string]interface{}{
+		"model": aiModel,
+		"messages": []map[string]string{
+			{"role": "user", "content": string(q)},
+		},
+	}
+	body, _ := json.Marshal(reqBody)
+
+	req, err := http.NewRequest("POST", apiURL, bytes.NewReader(body))
+	if err != nil {
+		panic(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+key)
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		panic(err)
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		panic(err)
+	}
+
+	if resp.StatusCode/100 != 2 {
+		panic(fmt.Sprintf("HTTP %s: %s", resp.Status, string(data)))
+	}
+
+	var parsed struct {
+		Choices []struct {
+			Message struct {
+				Content string `json:"content"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	if err := json.Unmarshal(data, &parsed); err != nil {
+		panic("cannot parse response: " + err.Error())
+	}
+	if len(parsed.Choices) == 0 {
+		panic("empty response: " + string(data))
+	}
+
+	fmt.Print(parsed.Choices[0].Message.Content)
+}
