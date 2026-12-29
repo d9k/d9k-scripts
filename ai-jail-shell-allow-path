@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+
+SCRIPT_NAME="$(basename "$(test -L "$0" && readlink "$0" || echo "$0")")"
+CONFIG_FILE="$PWD/.ai-jail-shell-args"
+
+function echoerr {
+  printf "%s\n" "$*" >&2;
+}
+
+function help_exit { EXIT_CODE="$1";
+  if [[ -z "$EXIT_CODE" ]]; then
+    EXIT_CODE=100
+  fi
+
+  echoerr "Usage: $SCRIPT_NAME [--write] PATH"
+  cat_last_lines_exit "$EXIT_CODE"
+}
+
+function cat_last_lines_exit { EXIT_CODE="$1";
+  local NON_COMMENT_LINES="$(grep -v '^#' "$CONFIG_FILE" | grep -v '^[[:space:]]*$')"
+  local LINE_COUNT="$(wc -l <<< "$NON_COMMENT_LINES")"
+  if [[ "$LINE_COUNT" -gt 5 ]]; then
+    echo "....."
+  fi
+
+  echoerr
+  echoerr "$CONFIG_FILE:"
+  echo "$NON_COMMENT_LINES" | tail -n 5 >&2
+  exit "${EXIT_CODE:-0}"
+}
+
+WRITE=
+
+while [[ $# > 0 ]]; do
+    OPTION="$1"
+
+    case "$OPTION" in
+        --write)
+            WRITE=1
+            ;;
+        -h|--help)
+            help_exit 100
+            ;;
+        -*)
+            echoerr "Error: unknown option \"$OPTION\""
+            help_exit 100
+            ;;
+        *)
+            break
+            ;;
+    esac
+    shift
+done
+
+if [[ "$#" -ne 1 ]]; then
+    help_exit 100
+fi
+
+PATH_ARG="$1"
+
+if [[ ! -e "$PATH_ARG" && ! -L "$PATH_ARG" ]]; then
+    echoerr "Error: path does not exist: $PATH_ARG"
+    exit 200
+fi
+
+PATH_ABS="$(realpath "$PATH_ARG")"
+
+MAP_FLAG="--map"
+if [[ -n "$WRITE" ]]; then
+    MAP_FLAG="--rw-map"
+fi
+
+if [[ -f "$CONFIG_FILE" ]]; then
+    MATCHED_LINE="$(grep -F -- "$PATH_ABS" "$CONFIG_FILE" | head -n 1)"
+    if [[ -n "$MATCHED_LINE" ]]; then
+        echoerr "Already allowed in"
+        echoerr "$CONFIG_FILE"
+        echoerr ": $MATCHED_LINE"
+        exit 0
+    fi
+fi
+
+# If the config doesn't exist yet, create it with a header
+if [[ ! -f "$CONFIG_FILE" ]]; then
+    cat > "$CONFIG_FILE" <<'EOF'
+# Additional args for
+# https://github.com/d9k/d9k-scripts/blob/master/ai-jail-shell
+EOF
+fi
+
+if ! echo "$MAP_FLAG $PATH_ABS" >> "$CONFIG_FILE"; then
+    echoerr "Error: cannot write to $CONFIG_FILE"
+    exit 300
+fi
+
+cat_last_lines_exit
