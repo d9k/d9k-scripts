@@ -10,8 +10,12 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+	"time"
 )
+
+const debugLogDir = "/tmp/ai-polza-request"
 
 const apiURL = "https://polza.ai/api/v1/chat/completions"
 const passKeyPath = "services/polza.ai-key"
@@ -25,13 +29,18 @@ Uses the custom pinentry-custom script with PINENTRY_USER_DATA=gui.
 
 Options:
   --help, -h    Show this help and exit
+  --debug       Log request and response (full JSON) to /tmp/ai-polza-request/<datetime>.debug.log
 `
 
 func main() {
+	debug := false
 	for _, arg := range os.Args[1:] {
 		if arg == "--help" || arg == "-h" {
 			fmt.Fprintln(os.Stderr, helpText)
 			os.Exit(0)
+		}
+		if arg == "--debug" {
+			debug = true
 		}
 	}
 
@@ -49,6 +58,24 @@ func main() {
 	if len(q) == 0 {
 		fmt.Fprintln(os.Stderr, helpText)
 		os.Exit(2)
+	}
+
+	var debugFile *os.File
+	if debug {
+		if err := os.MkdirAll(debugLogDir, 0700); err != nil {
+			panic(err)
+		}
+		datetime := time.Now().Format("2006-01-02_15-04-05")
+		logPath := filepath.Join(debugLogDir, datetime+".debug.log")
+		f, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
+		if err != nil {
+			panic(err)
+		}
+		debugFile = f
+		defer debugFile.Close()
+		if _, err := fmt.Fprintf(debugFile, "=== URL ===\n%s\n", apiURL); err != nil {
+			panic(err)
+		}
 	}
 
 	cmd := exec.Command("pass", passKeyPath)
@@ -73,6 +100,12 @@ func main() {
 	}
 	body, _ := json.Marshal(reqBody)
 
+	if debugFile != nil {
+		if _, err := fmt.Fprintf(debugFile, "\n=== Request JSON ===\n%s\n", string(body)); err != nil {
+			panic(err)
+		}
+	}
+
 	req, err := http.NewRequest("POST", apiURL, bytes.NewReader(body))
 	if err != nil {
 		panic(err)
@@ -91,6 +124,9 @@ func main() {
 	}
 
 	if resp.StatusCode/100 != 2 {
+		if debugFile != nil {
+			fmt.Fprintf(debugFile, "\n=== Error ===\nHTTP %s\n\n=== Response JSON ===\n%s\n", resp.Status, string(data))
+		}
 		panic(fmt.Sprintf("HTTP %s: %s", resp.Status, string(data)))
 	}
 
@@ -102,11 +138,22 @@ func main() {
 		} `json:"choices"`
 	}
 	if err := json.Unmarshal(data, &parsed); err != nil {
+		if debugFile != nil {
+			fmt.Fprintf(debugFile, "\n=== Error ===\ncannot parse response: %s\n\n=== Response JSON ===\n%s\n", err.Error(), string(data))
+		}
 		panic("cannot parse response: " + err.Error())
 	}
 	if len(parsed.Choices) == 0 {
+		if debugFile != nil {
+			fmt.Fprintf(debugFile, "\n=== Error ===\nempty response\n\n=== Response JSON ===\n%s\n", string(data))
+		}
 		panic("empty response: " + string(data))
 	}
 
-	fmt.Print(parsed.Choices[0].Message.Content)
+	answer := parsed.Choices[0].Message.Content
+	if debugFile != nil {
+		fmt.Fprintf(debugFile, "\n=== Response JSON ===\n%s\n\n=== Answer ===\n%s\n", string(data), answer)
+	}
+
+	fmt.Print(answer)
 }
