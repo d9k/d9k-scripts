@@ -81,6 +81,9 @@ func main() {
 		if _, err := fmt.Fprintf(debugFile, "=== URL ===\n%s\n", apiURL); err != nil {
 			panic(err)
 		}
+		if _, err := fmt.Fprintf(debugFile, "\n=== PATH ===\n%s\n", os.Getenv("PATH")); err != nil {
+			panic(err)
+		}
 	}
 
 	cmd := exec.Command("pass", passKeyPath)
