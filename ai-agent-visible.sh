@@ -24,7 +24,9 @@ function help_exit { EXIT_CODE="$1";
   fi
 
   echoerr "Usage: $SCRIPT_NAME [--writable] SRC [DEST_SUBPATH]"
-  exit "$EXIT_CODE"
+
+  list_exit "$EXIT_CODE"
+  # exit "$EXIT_CODE"
 }
 
 while [[ $# > 0 ]]; do
