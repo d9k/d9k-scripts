@@ -34,7 +34,16 @@ if [[ -z "$FOUND_PIDS" ]]; then
   exit 150
 fi
 
-while IFS= read -r PID; do
-  [[ -n "$PID" ]] || continue
-  pstree -aps "$PID"
-done <<< "$FOUND_PIDS"
+PIDS_CSV=$(echo "$FOUND_PIDS" | tr '\n' ',' | sed 's/,$//')
+FOREST_PIDS=$(ps -eo pid=,ppid= | awk -v list="$PIDS_CSV" '
+  BEGIN { split(list, a, ","); for (i in a) target[a[i]]=1 }
+  { ppid[$1]=$2 }
+  END {
+    for (p in target) {
+      while (p > 0 && !(p in seen)) {
+        seen[p]=1; print p; p=ppid[p]
+      }
+    }
+  }' | tr '\n' ',' | sed 's/,$//')
+
+ps -o pid,ppid,user,args --forest -p "$FOREST_PIDS"
