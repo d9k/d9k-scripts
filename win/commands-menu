@@ -90,8 +90,8 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
     "Firefox Telegram: switch to /2do/" \
       "${SCRIPTS}/win/firefox-telegram-switch-to-2do.sh" \
    \
-    "Firefox Telegram: switch to /save/" \
-      "${SCRIPTS}/win/firefox-telegram-switch-to-save.sh" \
+   "Firefox Telegram: switch to /save/" \
+     "${SCRIPTS}/win/firefox-telegram-switch-to-save.sh" \
    \
     "Firefox Telegram: switch to /mu/" \
       "${SCRIPTS}/win/firefox-telegram-switch-to-mu.sh" \
@@ -105,11 +105,14 @@ if [ -n "$($IS_FOCUSED Firefox-Telegram)" ]; then
     "Firefox Telegram: MOVE to top at mouse cursor as text" \
       "${SCRIPTS}/win/firefox-telegram-move-to-top-at-mouse-cursor.sh" \
    \
-    "Firefox Telegram: MOVE to /save/ at mouse cursor" \
-      "${SCRIPTS}/win/firefox-telegram-move-to-save-at-mouse-cursor.sh" \
-   \
     "Firefox Telegram: MOVE to /later/ at mouse cursor" \
       "${SCRIPTS}/win/firefox-telegram-move-to-later-at-mouse-cursor.sh" \
+   \
+   "Firefox Telegram: MOVE to /save/ at mouse cursor" \
+     "${SCRIPTS}/win/firefox-telegram-move-to-save-at-mouse-cursor.sh" \
+   \
+   "Firefox Telegram: MOVE to /save/later at mouse cursor" \
+     "${SCRIPTS}/win/firefox-telegram-move-to-chat-at-mouse-cursor.sh /save/later" \
    \
     "Firefox Telegram: MOVE to /news/ at mouse cursor" \
       "${SCRIPTS}/win/firefox-telegram-move-to-news-at-mouse-cursor.sh" \
